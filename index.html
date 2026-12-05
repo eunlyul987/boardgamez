@@ -306,7 +306,7 @@
         // 예: const APPSHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfy.../exec";
         // 비워두면 브라우저 로컬/탭 동기화 DB로 동작하며, 개발자 탭에서 코드를 복사할 수 있습니다.
         // =========================================================================
-        const APPSHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzG0wVbCJ18PY8f_NHbkRR59tI7gYtyXVtKa94SPRkLLTDilEzjjhlDwbUqARxxVr5j/exec";
+        const APPSHEET_WEBHOOK_URL = "";
     </script>
 
     <!-- ===================================================================== -->
@@ -2353,6 +2353,23 @@ function doPost(e) {
             startGame(activeGame, activeMode, mySideNum);
         });
 
+        function refreshMoveLog() {
+            const countEl = document.getElementById('stageMoveCount');
+            const logEl = document.getElementById('stageMoveLog');
+            if (countEl) countEl.textContent = `${moveHistoryLog.length}수`;
+            if (logEl) {
+                logEl.innerHTML = moveHistoryLog.length
+                    ? moveHistoryLog.map((entry, idx) => `<div class="px-2 py-1 rounded bg-stone-800/70 text-amber-100"><span class="opacity-60 mr-1.5">#${idx + 1}</span><span>${entry}</span></div>`).join('')
+                    : '<div class="text-stone-400 text-center py-4">아직 착수 기록이 없습니다.</div>';
+                logEl.scrollTop = logEl.scrollHeight;
+            }
+        }
+
+        function logMove(text) {
+            moveHistoryLog.push(text);
+            refreshMoveLog();
+        }
+
         function finishMatchWithGold(winnerNum, title, desc) {
             if (matchFinished) return;
             matchFinished = true;
@@ -2416,6 +2433,310 @@ function doPost(e) {
             document.getElementById('shogiPromoBox').classList.add('hidden');
             doShogiMove(m, false, false);
         });
+
+        // --- 10-A. 쇼기 (9x9) ---
+        const S_LABELS = {
+            K: '王', R: '飛', B: '角', G: '金', S: '銀', N: '桂', L: '香', P: '歩',
+            '+R': '龍', '+B': '馬', '+S': '全', '+N': '圭', '+L': '杏', '+P': 'と'
+        };
+        const S_PROM_MAP = { R: '+R', B: '+B', S: '+S', N: '+N', L: '+L', P: '+P' };
+        const S_UNPROM_MAP = { '+R': 'R', '+B': 'B', '+S': 'S', '+N': 'N', '+L': 'L', '+P': 'P' };
+        let sBoard, sHands, sTurn, sSel, sLegal, sLast, sPromoPend, sHist = [];
+
+        function initShogi() {
+            sBoard = Array.from({ length: 9 }, () => Array(9).fill(null));
+            const back = ['L', 'N', 'S', 'G', 'K', 'G', 'S', 'N', 'L'];
+            for (let c = 0; c < 9; c++) {
+                sBoard[0][c] = { t: back[c], o: 2 };
+                sBoard[8][c] = { t: back[c], o: 1 };
+            }
+            sBoard[1][1] = { t: 'R', o: 2 };
+            sBoard[1][7] = { t: 'B', o: 2 };
+            sBoard[7][7] = { t: 'R', o: 1 };
+            sBoard[7][1] = { t: 'B', o: 1 };
+            for (let c = 0; c < 9; c++) {
+                sBoard[2][c] = { t: 'P', o: 2 };
+                sBoard[6][c] = { t: 'P', o: 1 };
+            }
+            sHands = {
+                1: { R: 0, B: 0, G: 0, S: 0, N: 0, L: 0, P: 0 },
+                2: { R: 0, B: 0, G: 0, S: 0, N: 0, L: 0, P: 0 }
+            };
+            sTurn = 1;
+            sSel = null;
+            sLegal = [];
+            sLast = null;
+            sPromoPend = null;
+            sHist = [];
+            document.getElementById('p1Label').textContent = '선공 (先手 · 1P)';
+            document.getElementById('p2Label').textContent = activeMode === 'local' ? '후공 (後手 · 2P)' : '후공 (後手 · AI)';
+            document.getElementById('gameExtraBar').innerHTML = '';
+            document.getElementById('stageGuideText').textContent = '말을 선택해 이동하거나, 잡은 말(駒台)을 클릭해 빈칸에 내려놓으세요. 상대 3줄 진영 출입 시 승격(成)할 수 있습니다.';
+            renderShogi();
+        }
+
+        function sCanPromoZone(owner, r) {
+            return owner === 1 ? r <= 2 : r >= 6;
+        }
+
+        function sMovesFrom(b, r, c) {
+            const p = b[r][c];
+            if (!p) return [];
+            const out = [];
+            const d = p.o === 1 ? -1 : 1;
+            const addStep = (nr, nc) => {
+                if (nr >= 0 && nr < 9 && nc >= 0 && nc < 9 && (!b[nr][nc] || b[nr][nc].o !== p.o)) {
+                    const canP = Boolean(S_PROM_MAP[p.t]) && (sCanPromoZone(p.o, r) || sCanPromoZone(p.o, nr));
+                    out.push({ fromR: r, fromC: c, toR: nr, toC: nc, canP, drop: false });
+                }
+            };
+            const addSlide = (dr, dc) => {
+                let nr = r + dr, nc = c + dc;
+                while (nr >= 0 && nr < 9 && nc >= 0 && nc < 9) {
+                    const canP = Boolean(S_PROM_MAP[p.t]) && (sCanPromoZone(p.o, r) || sCanPromoZone(p.o, nr));
+                    if (!b[nr][nc]) {
+                        out.push({ fromR: r, fromC: c, toR: nr, toC: nc, canP, drop: false });
+                    } else {
+                        if (b[nr][nc].o !== p.o) {
+                            out.push({ fromR: r, fromC: c, toR: nr, toC: nc, canP, drop: false });
+                        }
+                        break;
+                    }
+                    nr += dr;
+                    nc += dc;
+                }
+            };
+            const goldSteps = [[d, -1], [d, 0], [d, 1], [0, -1], [0, 1], [-d, 0]];
+
+            if (p.t === 'P') {
+                addStep(d, 0);
+            } else if (p.t === 'L') {
+                addSlide(d, 0);
+            } else if (p.t === 'N') {
+                addStep(d * 2, -1);
+                addStep(d * 2, 1);
+            } else if (p.t === 'S') {
+                [[d, -1], [d, 0], [d, 1], [-d, -1], [-d, 1]].forEach(([a, b1]) => addStep(a, b1));
+            } else if (p.t === 'G' || ['+S', '+N', '+L', '+P'].includes(p.t)) {
+                goldSteps.forEach(([a, b1]) => addStep(a, b1));
+            } else if (p.t === 'K') {
+                for (let a = -1; a <= 1; a++) for (let b1 = -1; b1 <= 1; b1++) if (a || b1) addStep(a, b1);
+            } else if (p.t === 'R') {
+                [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b1]) => addSlide(a, b1));
+            } else if (p.t === 'B') {
+                [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b1]) => addSlide(a, b1));
+            } else if (p.t === '+R') {
+                [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b1]) => addSlide(a, b1));
+                [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b1]) => addStep(a, b1));
+            } else if (p.t === '+B') {
+                [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b1]) => addSlide(a, b1));
+                [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b1]) => addStep(a, b1));
+            }
+            return out;
+        }
+
+        function sDrops(b, owner, type) {
+            const out = [];
+            for (let r = 0; r < 9; r++) {
+                if (type === 'P' || type === 'L') {
+                    if ((owner === 1 && r === 0) || (owner === 2 && r === 8)) continue;
+                }
+                if (type === 'N') {
+                    if ((owner === 1 && r <= 1) || (owner === 2 && r >= 7)) continue;
+                }
+                for (let c = 0; c < 9; c++) {
+                    if (b[r][c] !== null) continue;
+                    if (type === 'P') {
+                        let hasOwnPawnInCol = false;
+                        for (let rr = 0; rr < 9; rr++) {
+                            if (b[rr][c] && b[rr][c].o === owner && b[rr][c].t === 'P') {
+                                hasOwnPawnInCol = true;
+                                break;
+                            }
+                        }
+                        if (hasOwnPawnInCol) continue;
+                    }
+                    out.push({ drop: true, pieceType: type, toR: r, toC: c, canP: false });
+                }
+            }
+            return out;
+        }
+
+        function renderShogiHands() {
+            [1, 2].forEach(owner => {
+                const box = document.getElementById(owner === 1 ? 'p1ShogiHand' : 'p2ShogiHand');
+                box.innerHTML = '';
+                const hand = sHands[owner];
+                let any = false;
+                for (const t of ['R', 'B', 'G', 'S', 'N', 'L', 'P']) {
+                    const cnt = hand[t] || 0;
+                    if (cnt <= 0) continue;
+                    any = true;
+                    const isSel = sSel && sSel.drop && sSel.owner === owner && sSel.pieceType === t;
+                    const btn = document.createElement('button');
+                    btn.className = `px-2 py-1 rounded-lg font-serif-kr font-black text-xs flex items-center gap-1 border ${isSel ? 'bg-amber-400 text-stone-950 border-white scale-105' : 'bg-amber-100/90 text-stone-900 border-amber-700/50 hover:bg-amber-200'}`;
+                    btn.innerHTML = `<span>${S_LABELS[t]}</span>${cnt > 1 ? `<span class="font-mono text-[10px]">×${cnt}</span>` : ''}`;
+                    btn.onclick = () => {
+                        if (matchFinished || sTurn !== owner) return;
+                        if ((activeMode.startsWith('ai-') && sTurn === 2) || (activeMode === 'online' && sTurn !== mySideNum)) return;
+                        if (isSel) {
+                            sSel = null;
+                            sLegal = [];
+                        } else {
+                            sSel = { drop: true, owner, pieceType: t };
+                            sLegal = sDrops(sBoard, owner, t);
+                            playWoodSound('move', 0.6);
+                        }
+                        renderShogi();
+                    };
+                    box.appendChild(btn);
+                }
+                if (!any) {
+                    box.innerHTML = '<span class="text-[10px] opacity-60 px-1">잡은 말 없음</span>';
+                }
+            });
+        }
+
+        function doShogiMove(m, prom = false, rem = false) {
+            if (matchFinished) return;
+            sHist.push({
+                b: sBoard.map(row => row.map(cell => (cell ? { ...cell } : null))),
+                h: { 1: { ...sHands[1] }, 2: { ...sHands[2] } },
+                t: sTurn,
+                l: sLast ? { ...sLast } : null
+            });
+
+            let capturedObj = null;
+            let nextType = '';
+            if (m.drop) {
+                sHands[sTurn][m.pieceType] = Math.max(0, (sHands[sTurn][m.pieceType] || 0) - 1);
+                nextType = m.pieceType;
+                sBoard[m.toR][m.toC] = { t: nextType, o: sTurn };
+                sLast = { toR: m.toR, toC: m.toC };
+            } else {
+                const moving = sBoard[m.fromR][m.fromC];
+                if (!moving) return;
+                capturedObj = sBoard[m.toR][m.toC];
+                if (capturedObj) {
+                    const baseType = S_UNPROM_MAP[capturedObj.t] || capturedObj.t;
+                    if (baseType !== 'K') {
+                        sHands[sTurn][baseType] = (sHands[sTurn][baseType] || 0) + 1;
+                    }
+                }
+                nextType = (prom && S_PROM_MAP[moving.t]) ? S_PROM_MAP[moving.t] : moving.t;
+                sBoard[m.toR][m.toC] = { t: nextType, o: sTurn };
+                sBoard[m.fromR][m.fromC] = null;
+                sLast = { fromR: m.fromR, fromC: m.fromC, toR: m.toR, toC: m.toC };
+            }
+
+            const mark = sTurn === 1 ? '▲' : '▽';
+            const coord = `${9 - m.toC}${m.toR + 1}`;
+            logMove(`${mark}${S_LABELS[nextType] || nextType}${coord}${prom ? '成' : ''}${m.drop ? '打' : ''}`);
+            if (!rem) sendRemoteMove({ g: 'shogi', move: m, prom });
+
+            sSel = null;
+            sLegal = [];
+            const prevTurn = sTurn;
+            sTurn = sTurn === 1 ? 2 : 1;
+            playWoodSound(capturedObj ? 'capture' : 'move');
+
+            if (capturedObj && capturedObj.t === 'K') {
+                renderShogi();
+                finishMatchWithGold(prevTurn, prevTurn === 1 ? '선공 승리!' : '후공 승리!', '상대 왕(王)을 포획했습니다.');
+                return;
+            }
+
+            renderShogi();
+            if (!matchFinished && activeMode.startsWith('ai-') && sTurn === 2) {
+                setTimeout(runShogiAI, 280);
+            }
+        }
+
+        function renderShogi() {
+            const el = document.getElementById('gridStage');
+            el.className = 'board-surface-themed w-full h-full grid border-2 relative';
+            el.style.gridTemplateColumns = 'repeat(9, minmax(0, 1fr))';
+            el.style.gridTemplateRows = 'repeat(9, minmax(0, 1fr))';
+            el.innerHTML = '';
+
+            const c1 = Object.values(sHands[1]).reduce((a, b) => a + b, 0);
+            const c2 = Object.values(sHands[2]).reduce((a, b) => a + b, 0);
+            document.getElementById('p1Stat').textContent = `지닌 말 ${c1}개`;
+            document.getElementById('p2Stat').textContent = `지닌 말 ${c2}개`;
+            document.getElementById('turnBannerText').textContent = sTurn === 1 ? '▲ 선공 (1P) 차례' : '▽ 후공 (2P/AI) 차례';
+            document.getElementById('turnSubText').textContent = sSel ? '이동하거나 놓을 칸을 선택하세요' : '내 말 또는 駒台 기물을 선택하세요';
+
+            renderShogiHands();
+
+            for (let r = 0; r < 9; r++) {
+                for (let c = 0; c < 9; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'relative flex items-center justify-center border-[0.5px] board-cell-border cursor-pointer';
+                    if (sLast && ((sLast.toR === r && sLast.toC === c) || (sLast.fromR === r && sLast.fromC === c))) {
+                        cell.classList.add('cell-last-move');
+                    }
+
+                    const p = sBoard[r][c];
+                    if (p) {
+                        const isSel = sSel && !sSel.drop && sSel.r === r && sSel.c === c;
+                        const isProm = p.t.startsWith('+');
+                        const glyph = S_LABELS[p.t] || p.t;
+                        cell.innerHTML = `
+                            <div class="koma-wrapper ${p.o === 2 ? 'koma-gote' : ''} ${isSel ? 'selected' : ''}">
+                                <div class="koma-piece">
+                                    <span class="font-serif-kr font-black text-base sm:text-xl leading-none ${isProm ? 'promoted-text' : 'normal-text'}">${glyph}</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const lm = sLegal.find(x => x.toR === r && x.toC === c);
+                    if (lm) {
+                        if (p) cell.insertAdjacentHTML('beforeend', '<div class="valid-capture-ring"></div>');
+                        else if (lm.canP) cell.insertAdjacentHTML('beforeend', '<div class="valid-move-promo-dot"></div>');
+                        else cell.insertAdjacentHTML('beforeend', '<div class="valid-move-dot"></div>');
+                    }
+
+                    cell.onclick = () => {
+                        if (matchFinished) return;
+                        if ((activeMode.startsWith('ai-') && sTurn === 2) || (activeMode === 'online' && sTurn !== mySideNum)) return;
+
+                        const matched = sLegal.find(x => x.toR === r && x.toC === c);
+                        if (matched) {
+                            const movingPiece = matched.drop ? { t: matched.pieceType } : sBoard[matched.fromR][matched.fromC];
+                            const mustPromo = movingPiece && (
+                                ((movingPiece.t === 'P' || movingPiece.t === 'L') && ((sTurn === 1 && r === 0) || (sTurn === 2 && r === 8))) ||
+                                (movingPiece.t === 'N' && ((sTurn === 1 && r <= 1) || (sTurn === 2 && r >= 7)))
+                            );
+                            if (matched.canP && mustPromo) {
+                                doShogiMove(matched, true, false);
+                                return;
+                            }
+                            if (matched.canP && movingPiece && S_PROM_MAP[movingPiece.t]) {
+                                sPromoPend = matched;
+                                document.getElementById('shogiPromoYesGlyph').textContent = S_LABELS[S_PROM_MAP[movingPiece.t]];
+                                document.getElementById('shogiPromoNoGlyph').textContent = S_LABELS[movingPiece.t];
+                                document.getElementById('shogiPromoBox').classList.remove('hidden');
+                                return;
+                            }
+                            doShogiMove(matched, false, false);
+                            return;
+                        }
+
+                        if (p && p.o === sTurn) {
+                            sSel = { drop: false, r, c };
+                            sLegal = sMovesFrom(sBoard, r, c);
+                            playWoodSound('move', 0.6);
+                        } else {
+                            sSel = null;
+                            sLegal = [];
+                        }
+                        renderShogi();
+                    };
+                    el.appendChild(cell);
+                }
+            }
+        }
 
         function runShogiAI() {
             try {
