@@ -27,7 +27,6 @@
             --board-glow: 0 20px 45px rgba(0, 0, 0, 0.48);
         }
 
-        /* ================= 기본 무료 테마 1: 우드 (Wood) ================= */
         body.theme-wood {
             --bg-main: #f3ead8;
             --surface-card: rgba(255, 252, 246, 0.96);
@@ -48,7 +47,6 @@
             --board-glow: 0 20px 42px -12px rgba(68, 38, 8, 0.45);
         }
 
-        /* ================= 기본 무료 테마 2: 네온 (Neon) ================= */
         body.theme-neon {
             --bg-main: #070b14;
             --surface-card: rgba(15, 23, 42, 0.92);
@@ -69,7 +67,6 @@
             --board-glow: 0 0 32px rgba(34, 211, 238, 0.28);
         }
 
-        /* ================= 상점 구매 테마 3: 흑단 자개 로열 ================= */
         body.theme-ebony-pearl {
             --bg-main: #14111d;
             --surface-card: rgba(28, 24, 41, 0.95);
@@ -90,7 +87,6 @@
             --board-glow: 0 18px 38px rgba(109, 40, 217, 0.35);
         }
 
-        /* ================= 상점 구매 테마 4: 벚꽃 백자 선경 ================= */
         body.theme-sakura-porcelain {
             --bg-main: #fff1f5;
             --surface-card: rgba(255, 250, 252, 0.96);
@@ -111,7 +107,6 @@
             --board-glow: 0 18px 36px rgba(190, 24, 93, 0.25);
         }
 
-        /* ================= 상점 구매 테마 5: 황실 순금 대리석 ================= */
         body.theme-royal-gold {
             --bg-main: #1c1917;
             --surface-card: rgba(41, 37, 36, 0.95);
@@ -132,7 +127,6 @@
             --board-glow: 0 18px 40px rgba(245, 158, 11, 0.35);
         }
 
-        /* ================= 상점 구매 테마 6: 심연의 오로라 크리스탈 ================= */
         body.theme-aurora-crystal {
             --bg-main: #06131a;
             --surface-card: rgba(11, 28, 38, 0.94);
@@ -184,7 +178,6 @@
 
         .board-cell-border { border-color: var(--grid-line); }
 
-        /* 쇼기 오각형 말 */
         .koma-piece {
             position: relative;
             width: 85%;
@@ -219,7 +212,6 @@
         .normal-text { color: var(--koma-text); }
         .promoted-text { color: var(--koma-prom); }
 
-        /* 바둑 & 오목 돌 */
         .go-stone-black {
             background: radial-gradient(circle at 32% 30%, var(--stone-b-1) 0%, var(--stone-b-2) 78%);
             box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.25);
@@ -229,7 +221,6 @@
             box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.15);
         }
 
-        /* 착수 & 가이드 하이라이트 */
         .cell-last-move { background-color: rgba(250, 204, 21, 0.36); }
         .cell-check {
             background: radial-gradient(circle, rgba(239, 68, 68, 0.85) 0%, rgba(220, 38, 38, 0.45) 70%, transparent 100%);
@@ -263,7 +254,6 @@
             border: 2px solid var(--grid-line);
         }
 
-        /* 프로필 커스텀 스타일 클래스 */
         .border-style-none { border: 3px solid rgba(255,255,255,0.35); }
         .border-style-neon-ring { border: 3px solid #22d3ee; box-shadow: 0 0 12px rgba(34,211,238,0.85); }
         .border-style-gold-mandala { border: 4px double #facc15; box-shadow: 0 0 14px rgba(250,204,21,0.75); }
@@ -286,40 +276,18 @@
         .nick-royal-gold { background: linear-gradient(90deg, #fef08a, #f59e0b, #fde047); -webkit-background-clip: text; color: transparent; font-weight: 900; }
         .nick-cyber-cyan { color: #67e8f9; text-shadow: 0 0 10px rgba(34,211,238,0.85); }
 
-        @keyframes goldConfetti {
-            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
-            100% { transform: translateY(160px) rotate(540deg) scale(0.4); opacity: 0; }
-        }
-        .confetti-particle {
-            position: fixed;
-            pointer-events: none;
-            z-index: 999;
-            animation: goldConfetti 1.5s ease-out forwards;
-        }
-
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-thumb { background: rgba(150, 150, 150, 0.45); border-radius: 9999px; }
     </style>
 </head>
 <body class="theme-wood min-h-screen flex flex-col">
     <script>
-        // =========================================================================
-        // [APP SHEET / GOOGLE APPS SCRIPT 연동 URL 설정 위치 - LINE 18 부근]
-        // 아래 APPSHEET_WEBHOOK_URL 따옴표 안에 본인의 AppSheet Webhook URL 또는
-        // Google Apps Script Web App URL을 붙여넣으세요!
-        // 예: const APPSHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfy.../exec";
-        // 비워두면 브라우저 로컬/탭 동기화 DB로 동작하며, 개발자 탭에서 코드를 복사할 수 있습니다.
-        // =========================================================================
         const APPSHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwkqdKdqCFbe69ekNKMJLZsENk2Tuiet6SGHZZ4ISKFkIYkHvgo7CFxWxItnt3T1Va4/exec";
     </script>
 
-    <!-- ===================================================================== -->
-    <!-- 상단 글로벌 헤더 (보드게임즈 · BOARDGAMEZ)                           -->
-    <!-- ===================================================================== -->
+    <!-- 상단 글로벌 헤더 -->
     <header class="bg-stone-950/95 text-amber-50 border-b border-amber-600/40 sticky top-0 z-40 backdrop-blur">
         <div class="max-w-7xl mx-auto px-2.5 sm:px-5 py-2 flex items-center justify-between gap-1.5">
-            
-            <!-- 로고: 보드게임즈 · BOARDGAMEZ -->
             <button id="brandHomeBtn" class="flex items-center gap-2 text-left shrink-0 focus:outline-none">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-700 text-stone-950 font-black flex items-center justify-center text-lg shadow">
                     🎲
@@ -336,7 +304,6 @@
                 </div>
             </button>
 
-            <!-- 우측 메뉴: 골드 / 상점 / 테마 / 프로필 / 개발자(DEV) / 로그인 -->
             <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap justify-end">
                 <button onclick="openShopModal('themes')" class="flex items-center gap-1 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 rounded-xl px-2 py-1 text-xs font-mono font-black text-amber-300 transition">
                     <span>🪙</span>
@@ -358,20 +325,17 @@
                     <span class="hidden md:inline">프로필</span>
                 </button>
 
-                <!-- 개발자 전용 탭 버튼 (비밀번호 eunryul0416) -->
-                <button onclick="openDevGateModal()" class="bg-indigo-950 hover:bg-indigo-900 text-indigo-200 border border-indigo-500/50 font-black rounded-xl px-2 sm:px-2.5 py-1.5 text-xs transition flex items-center gap-1" title="개발자 전용 탭 (비밀번호 필요)">
+                <button onclick="openDevGateModal()" class="bg-indigo-950 hover:bg-indigo-900 text-indigo-200 border border-indigo-500/50 font-black rounded-xl px-2 sm:px-2.5 py-1.5 text-xs transition flex items-center gap-1">
                     <span>🛠️</span>
                     <span class="hidden sm:inline">개발자</span>
                 </button>
 
-                <!-- 로그인 / 현재 계정 버튼 -->
                 <button onclick="openAuthModal()" id="headerAuthBtn" class="bg-stone-100 hover:bg-white text-stone-950 font-black rounded-xl px-2.5 py-1.5 text-xs shadow transition flex items-center gap-1 max-w-[120px] truncate">
                     <span>🔐</span>
                     <span id="headerAuthLabel" class="truncate">로그인</span>
                 </button>
 
-                <!-- 계정 설정 버튼 -->
-                <button onclick="openAccountSettingsModal()" id="headerAccountSettingsBtn" class="bg-amber-950/90 hover:bg-amber-900 text-amber-200 border border-amber-500/50 font-black rounded-xl px-2 sm:px-2.5 py-1.5 text-xs shadow transition flex items-center gap-1" title="닉네임·비밀번호 변경, 데이터 초기화, 계정 삭제">
+                <button onclick="openAccountSettingsModal()" id="headerAccountSettingsBtn" class="bg-amber-950/90 hover:bg-amber-900 text-amber-200 border border-amber-500/50 font-black rounded-xl px-2 sm:px-2.5 py-1.5 text-xs shadow transition flex items-center gap-1">
                     <span>⚙️</span>
                     <span class="hidden sm:inline">계정설정</span>
                 </button>
@@ -379,18 +343,11 @@
         </div>
     </header>
 
-    <!-- 토스트 알림 영역 -->
     <div id="toastBox" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
 
-    <!-- ===================================================================== -->
-    <!-- VIEW 1: 보드게임즈 (BOARDGAMEZ) 메인 로비                             -->
-    <!-- ===================================================================== -->
+    <!-- VIEW 1: 메인 로비 -->
     <main id="lobbyView" class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-5 py-4 space-y-4">
-
-        <!-- 상단 미니 프로필 카드 + 6자리 방 코드 참가 바 -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-            
-            <!-- 내 프로필 요약 카드 (배경/테두리/스티커/닉네임컬러 반영) -->
             <div id="lobbyProfileCard" class="lg:col-span-7 pbg-default border-style-none rounded-2xl p-3.5 sm:p-4 text-white shadow-lg flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                     <div id="lobbyAvatarBox" class="w-14 h-14 rounded-2xl bg-stone-800/90 border-2 border-amber-400/60 flex items-center justify-center text-3xl shrink-0 shadow overflow-hidden">
@@ -414,11 +371,10 @@
                 </div>
             </div>
 
-            <!-- 6자리 방 코드 참가 위젯 -->
             <div class="themed-card rounded-2xl p-3.5 sm:p-4 shadow-lg border border-amber-600/30 lg:col-span-5 flex flex-col justify-between gap-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-black">🔑 6자리 방 코드 참가</span>
-                    <span class="text-[10px] opacity-70">다른 탭 실시간 대전</span>
+                    <span class="text-[10px] opacity-70">다른 기기·탭 실시간 대전</span>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <input id="lobbyRoomCodeInput" type="text" maxlength="6" placeholder="6자리 코드" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-stone-900 text-amber-300 font-mono font-black text-center tracking-widest uppercase border border-amber-500/50 focus:outline-none text-sm">
@@ -427,7 +383,6 @@
             </div>
         </div>
 
-        <!-- 5대 보드게임 카드 그리드 -->
         <div>
             <div class="flex items-center justify-between mb-2.5">
                 <h2 class="text-base sm:text-lg font-black flex items-center gap-1.5">
@@ -437,8 +392,6 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                
-                <!-- 1. 쇼기 -->
                 <div class="themed-card rounded-2xl p-4 shadow-md border border-amber-500/40 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
@@ -465,7 +418,6 @@
                     </div>
                 </div>
 
-                <!-- 2. 바둑 -->
                 <div class="themed-card rounded-2xl p-4 shadow-md border border-amber-500/40 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
@@ -491,7 +443,6 @@
                     </div>
                 </div>
 
-                <!-- 3. 오목 -->
                 <div class="themed-card rounded-2xl p-4 shadow-md border border-amber-500/40 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
@@ -517,7 +468,6 @@
                     </div>
                 </div>
 
-                <!-- 4. 체스 -->
                 <div class="themed-card rounded-2xl p-4 shadow-md border border-amber-500/40 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
@@ -543,7 +493,6 @@
                     </div>
                 </div>
 
-                <!-- 5. 알까기 -->
                 <div class="themed-card rounded-2xl p-4 shadow-md border border-emerald-500/50 flex flex-col justify-between sm:col-span-2 lg:col-span-2">
                     <div class="flex items-center justify-between mb-1.5">
                         <div class="flex items-center gap-2.5">
@@ -561,11 +510,9 @@
                         <button onclick="startGame('alkkagi', 'local')" class="py-2.5 rounded-xl bg-stone-700 hover:bg-stone-600 text-white">👥 2인 로컬 알까기</button>
                     </div>
                 </div>
-
             </div>
         </div>
 
-        <!-- 하단: 대기방 목록 / 최근 전적 / 로비 채팅 -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
             <div class="lg:col-span-4 themed-card rounded-2xl p-3.5 shadow border border-amber-500/25">
                 <div class="flex items-center justify-between mb-2">
@@ -591,9 +538,7 @@
         </div>
     </main>
 
-    <!-- ===================================================================== -->
-    <!-- VIEW 2: 멀티플레이어 대기실                                         -->
-    <!-- ===================================================================== -->
+    <!-- VIEW 2: 멀티플레이어 대기실 -->
     <section id="waitingView" class="hidden flex-1 max-w-2xl w-full mx-auto px-3 py-6 flex items-center justify-center">
         <div class="themed-card rounded-3xl p-5 sm:p-6 shadow-2xl border-2 border-amber-500/50 w-full space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-500/20 pb-4">
@@ -637,12 +582,8 @@
         </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- VIEW 3: 통합 대국 화면 (5종 보드게임 공용)                           -->
-    <!-- ===================================================================== -->
+    <!-- VIEW 3: 통합 대국 화면 -->
     <section id="gameView" class="hidden flex-1 max-w-7xl w-full mx-auto px-2 sm:px-4 py-2.5 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-3">
-        
-        <!-- 좌측 정보 & 조작 패널 -->
         <div class="w-full max-w-[520px] lg:w-64 flex flex-col gap-2.5 order-2 lg:order-1">
             <div class="themed-card rounded-xl p-3 shadow border border-amber-500/30 flex items-center justify-between">
                 <div>
@@ -652,34 +593,43 @@
                 <button onclick="openThemeModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white font-bold text-xs">🎨 테마</button>
             </div>
 
-            <!-- 후공/백 상태 -->
+            <!-- 후공/백 상대/2P 프로필 카드 -->
             <div class="themed-card rounded-xl p-2.5 shadow border border-stone-500/25">
-                <div class="flex items-center justify-between text-xs font-bold">
-                    <span id="p2Label">후공 (백)</span>
-                    <span id="p2Stat" class="font-mono text-amber-500"></span>
+                <div class="flex items-center justify-between gap-2 text-xs font-bold">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div id="p2AvatarBox" class="w-8 h-8 rounded-lg bg-stone-800 border border-stone-600 flex items-center justify-center text-base shrink-0 overflow-hidden">🤖</div>
+                        <div class="min-w-0">
+                            <div id="p2Label" class="truncate">후공 (백)</div>
+                            <div id="p2SubInfo" class="text-[10px] opacity-70 truncate"></div>
+                        </div>
+                    </div>
+                    <span id="p2Stat" class="font-mono text-amber-500 shrink-0"></span>
                 </div>
                 <div id="p2ShogiHand" class="hidden komadai-box rounded-lg min-h-[40px] mt-1.5 p-1 flex flex-wrap gap-1 items-center"></div>
             </div>
 
-            <!-- 턴 상태 배너 -->
             <div class="bg-stone-900 text-amber-100 rounded-xl p-2.5 text-center border border-amber-500/40">
                 <div id="turnBannerText" class="font-black text-xs sm:text-sm text-amber-300">선공 차례</div>
                 <div id="turnSubText" class="text-[11px] text-stone-300 mt-0.5">기물 또는 위치를 선택하세요</div>
             </div>
 
-            <!-- 선공/흑 상태 -->
+            <!-- 선공/흑 프로필 카드 -->
             <div class="themed-card rounded-xl p-2.5 shadow border border-amber-500/40">
-                <div class="flex items-center justify-between text-xs font-bold">
-                    <span id="p1Label">선공 (흑)</span>
-                    <span id="p1Stat" class="font-mono text-amber-500"></span>
+                <div class="flex items-center justify-between gap-2 text-xs font-bold">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div id="p1AvatarBox" class="w-8 h-8 rounded-lg bg-stone-800 border border-amber-400/60 flex items-center justify-center text-base shrink-0 overflow-hidden">🎲</div>
+                        <div class="min-w-0">
+                            <div id="p1Label" class="truncate">선공 (흑)</div>
+                            <div id="p1SubInfo" class="text-[10px] opacity-70 truncate"></div>
+                        </div>
+                    </div>
+                    <span id="p1Stat" class="font-mono text-amber-500 shrink-0"></span>
                 </div>
                 <div id="p1ShogiHand" class="hidden komadai-box rounded-lg min-h-[40px] mt-1.5 p-1 flex flex-wrap gap-1 items-center"></div>
             </div>
 
-            <!-- 게임별 특화 버튼 -->
             <div id="gameExtraBar" class="flex flex-wrap gap-1.5 justify-center"></div>
 
-            <!-- 공통 조작 버튼 -->
             <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
                 <button id="gameUndoBtn" class="py-2 rounded-xl bg-stone-700 hover:bg-stone-600 text-white">↩️ 무르기</button>
                 <button id="gameResignBtn" class="py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white">🏳️ 기권</button>
@@ -687,13 +637,11 @@
             </div>
         </div>
 
-        <!-- 중앙 정사각형 보드 / 알까기 캔버스 -->
         <div class="w-full max-w-[520px] order-1 lg:order-2">
             <div class="board-frame-themed p-2 sm:p-3.5 rounded-2xl w-full aspect-square relative flex items-center justify-center">
                 <div id="gridStage" class="board-surface-themed w-full h-full border-2 relative"></div>
                 <canvas id="alkkagiStageCanvas" class="hidden w-full h-full rounded-lg cursor-crosshair touch-none block"></canvas>
 
-                <!-- 쇼기 승격 모달 -->
                 <div id="shogiPromoBox" class="hidden absolute inset-0 bg-black/75 rounded-2xl z-30 flex items-center justify-center p-4">
                     <div class="bg-amber-50 text-stone-900 rounded-2xl p-4 max-w-xs w-full text-center border-2 border-amber-600 shadow-2xl">
                         <h4 class="font-black text-base mb-1">승격(成) 하시겠습니까?</h4>
@@ -711,7 +659,6 @@
                     </div>
                 </div>
 
-                <!-- 체스 프로모션 모달 -->
                 <div id="chessPromoBox" class="hidden absolute inset-0 bg-black/75 rounded-2xl z-30 flex items-center justify-center p-4">
                     <div class="bg-amber-50 text-stone-900 rounded-2xl p-4 max-w-xs w-full text-center border-2 border-amber-600">
                         <h4 class="font-black text-sm mb-2.5">폰 승격 기물 선택</h4>
@@ -724,7 +671,6 @@
                     </div>
                 </div>
 
-                <!-- 대국 종료 & 골드 보상 모달 -->
                 <div id="matchEndBox" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm rounded-2xl z-30 flex items-center justify-center p-4">
                     <div class="bg-amber-50 text-stone-900 rounded-2xl p-5 max-w-sm w-full text-center border-2 border-amber-600 shadow-2xl">
                         <div id="endIcon" class="text-4xl mb-1">🏆</div>
@@ -744,7 +690,6 @@
             </div>
         </div>
 
-        <!-- 우측 가이드 & 수순 -->
         <div class="w-full max-w-[520px] lg:w-64 flex flex-col gap-2.5 order-3">
             <div class="themed-card rounded-xl p-3 shadow border border-stone-500/25">
                 <div class="font-black text-xs mb-1">🧭 규칙 가이드</div>
@@ -760,9 +705,7 @@
         </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 1: 로그인 / 회원가입 (닉네임 중복 방지 + 비밀번호)             -->
-    <!-- ===================================================================== -->
+    <!-- MODAL 1: 로그인 / 회원가입 -->
     <div id="authModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3">
         <div class="bg-stone-900 text-amber-50 border-2 border-amber-500/60 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -800,9 +743,7 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 1-B: 계정 설정 (닉네임 변경 · 비밀번호 변경 · 초기화 · 삭제)   -->
-    <!-- ===================================================================== -->
+    <!-- MODAL 1-B: 계정 설정 -->
     <div id="accountSettingsModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3">
         <div class="bg-stone-900 text-amber-50 border-2 border-amber-500/60 rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="px-5 py-3.5 bg-stone-950 flex items-center justify-between border-b border-stone-800">
@@ -822,7 +763,6 @@
                     <div id="settingsCurrentStats" class="font-mono text-[11px] text-stone-300 text-right">-</div>
                 </div>
 
-                <!-- 1. 닉네임 변경 -->
                 <div class="bg-stone-800/60 border border-stone-700/80 rounded-2xl p-3.5 space-y-2">
                     <div class="font-black text-amber-200">✏️ 닉네임 변경 (중복 불가 · 2~12자)</div>
                     <div class="flex gap-2">
@@ -831,7 +771,6 @@
                     </div>
                 </div>
 
-                <!-- 2. 비밀번호 변경 -->
                 <div class="bg-stone-800/60 border border-stone-700/80 rounded-2xl p-3.5 space-y-2">
                     <div class="font-black text-cyan-200">🔑 비밀번호 변경</div>
                     <input id="settingsCurPwInput" type="password" maxlength="30" placeholder="현재 비밀번호" class="w-full px-3 py-2 rounded-xl bg-stone-900 text-white border border-stone-600 focus:border-cyan-400 focus:outline-none font-bold">
@@ -841,7 +780,6 @@
                     </div>
                 </div>
 
-                <!-- 3. 계정 데이터 초기화 -->
                 <div class="bg-amber-950/35 border border-amber-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
                     <div>
                         <div class="font-black text-amber-300">🔄 계정 데이터 초기화</div>
@@ -850,7 +788,6 @@
                     <button id="settingsResetDataBtn" class="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-600 text-white font-black shrink-0">초기화</button>
                 </div>
 
-                <!-- 4. 계정 삭제 -->
                 <div class="bg-rose-950/40 border border-rose-500/50 rounded-2xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between gap-3">
                         <div>
@@ -873,9 +810,7 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 2: 상점 (고단가 테마 + 프로필 사진/테두리/배경/색상/닉네임/스티커) -->
-    <!-- ===================================================================== -->
+    <!-- MODAL 2: 상점 -->
     <div id="shopModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-2.5 sm:p-4">
         <div class="bg-stone-900 text-amber-50 border-2 border-amber-500/60 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="px-4 sm:px-6 py-3.5 bg-stone-950 flex items-center justify-between border-b border-stone-800">
@@ -889,7 +824,6 @@
                 </div>
             </div>
 
-            <!-- 상점 카테고리 탭 -->
             <div class="px-4 sm:px-6 pt-2.5 bg-stone-950/70 flex gap-1.5 overflow-x-auto text-xs font-black">
                 <button class="shop-cat-btn px-3 py-2 rounded-t-xl bg-amber-600 text-white shrink-0" data-cat="themes">🎨 보드 테마</button>
                 <button class="shop-cat-btn px-3 py-2 rounded-t-xl bg-stone-800 text-stone-300 shrink-0" data-cat="avatars">🖼️ 프로필 사진</button>
@@ -903,9 +837,7 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 3: 테마 설정 모달 (기본 네온/우드 + 보유 테마 즉시 장착)         -->
-    <!-- ===================================================================== -->
+    <!-- MODAL 3: 테마 설정 -->
     <div id="themeModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-stone-900 text-amber-50 border-2 border-amber-500/60 rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -917,9 +849,7 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 4: 프로필 스튜디오 (사진/테두리/배경/프로필색상/닉네임컬러/스티커) -->
-    <!-- ===================================================================== -->
+    <!-- MODAL 4: 프로필 스튜디오 -->
     <div id="profileStudioModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
         <div class="bg-stone-900 text-amber-50 border-2 border-amber-500/60 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="px-5 py-3.5 bg-stone-950 flex items-center justify-between border-b border-stone-800">
@@ -927,7 +857,6 @@
                 <button onclick="document.getElementById('profileStudioModal').classList.add('hidden')" class="text-stone-400 hover:text-white text-2xl leading-none">&times;</button>
             </div>
             <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
-                <!-- 실시간 프로필 카드 프리뷰 -->
                 <div id="studioPreviewCard" class="pbg-default border-style-none rounded-2xl p-4 flex items-center gap-4 shadow-lg">
                     <div id="studioPreviewAvatar" class="w-16 h-16 rounded-2xl bg-stone-800/90 flex items-center justify-center text-4xl shrink-0 overflow-hidden">🎲</div>
                     <div>
@@ -939,7 +868,6 @@
                     </div>
                 </div>
 
-                <!-- 프로필 사진 커스텀 (이미지 파일 업로드 + 텍스트/배경/글자색 조합) -->
                 <div class="bg-stone-800/75 border border-cyan-500/35 rounded-2xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div class="font-black text-cyan-300">🖼️ 프로필 사진 커스텀</div>
@@ -964,21 +892,17 @@
                     </div>
                 </div>
 
-                <!-- 프로필 색상 선택 (기본/아쿠아/로즈/골드/바이올렛) -->
                 <div>
                     <div class="font-bold text-amber-200 mb-1.5">프로필 하이라이트 색상</div>
                     <div id="studioProfileColors" class="flex flex-wrap gap-2"></div>
                 </div>
 
-                <!-- 보유 아바타 / 테두리 / 배경 / 닉네임 컬러 / 스티커 장착 -->
                 <div id="studioOwnedSelectors" class="space-y-3"></div>
             </div>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 5: 출석·미션 & 규칙 백과 모달                                  -->
-    <!-- ===================================================================== -->
+    <!-- MODAL 5: 출석·미션 & 규칙 -->
     <div id="perksModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-stone-900 text-amber-50 border-2 border-amber-500/60 rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -996,18 +920,16 @@
                 <button onclick="document.getElementById('rulesModal').classList.add('hidden')" class="text-stone-400 hover:text-white text-2xl leading-none">&times;</button>
             </div>
             <div class="text-xs space-y-2 text-stone-200 leading-relaxed max-h-[65vh] overflow-y-auto pr-1">
-                <p><strong class="text-amber-300">1. 쇼기 (9×9):</strong> 잡은 말을 빈칸에 다시 내려놓을 수 있으며, 상대 진영 진입 시 승격(成)합니다. 이보·끝줄 배치 금지 규칙이 적용됩니다.</p>
-                <p><strong class="text-amber-300">2. 바둑 (9×9 / 13×13):</strong> 활로가 모두 막힌 상대 돌을 따냅니다. 자충수·패 금지이며, 양측 연속 패스 시 영토+사석+덤(6.5집)을 자동 계가합니다.</p>
-                <p><strong class="text-amber-300">3. 오목 (15×15):</strong> 가로·세로·대각선 5목을 먼저 만들면 승리합니다. 렌주 룰(흑돌 삼삼·장목 금지)을 선택할 수 있습니다.</p>
-                <p><strong class="text-amber-300">4. 체스 (8×8):</strong> 캐슬링, 앙파상, 폰 프로모션, 체크/체크메이트/스테일메이트 정통 규칙을 지원합니다.</p>
-                <p><strong class="text-amber-300">5. 알까기 (2D 물리):</strong> 내 돌을 반대 방향으로 드래그해 파워 샷을 날리고, 충돌로 상대 돌을 모두 밖으로 떨어뜨리면 승리합니다.</p>
+                <p><strong class="text-amber-300">1. 쇼기 (9×9):</strong> 잡은 말을 빈칸에 다시 내려놓을 수 있으며, 상대 진영 진입 시 승격(成)합니다.</p>
+                <p><strong class="text-amber-300">2. 바둑 (9×9 / 13×13):</strong> 활로가 모두 막힌 상대 돌을 따냅니다. 양측 연속 패스 시 계가합니다.</p>
+                <p><strong class="text-amber-300">3. 오목 (15×15):</strong> 가로·세로·대각선 5목을 먼저 만들면 승리합니다.</p>
+                <p><strong class="text-amber-300">4. 체스 (8×8):</strong> 기물 이동과 폰 승진을 지원합니다.</p>
+                <p><strong class="text-amber-300">5. 알까기 (2D 물리):</strong> 내 돌을 반대 방향으로 드래그해 파워 샷을 날리고 상대 돌을 밖으로 떨어뜨리면 승리합니다.</p>
             </div>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 6: 개발자 전용 탭 (비밀번호: eunryul0416) + 앱 시트 코드 복사  -->
-    <!-- ===================================================================== -->
+    <!-- MODAL 6: 개발자 전용 탭 -->
     <div id="devGateModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-stone-950 text-indigo-100 border-2 border-indigo-500/70 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -1033,18 +955,14 @@
 
             <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
                 <div class="bg-stone-900 border border-indigo-500/30 rounded-2xl p-3.5 space-y-1.5">
-                    <div class="font-black text-amber-300">📌 URL 붙여넣기 위치 안내 (코드 18번째 줄)</div>
-                    <p class="text-stone-300 leading-relaxed">
-                        이 HTML 파일의 <code class="text-cyan-300">&lt;script&gt;</code> 최상단 <strong>18번째 줄</strong>에 있는
-                        <code class="text-amber-300">const APPSHEET_WEBHOOK_URL = "";</code> 따옴표 안에 배포된 Web App / Webhook URL을 붙여넣으세요.
-                    </p>
+                    <div class="font-black text-amber-300">📌 현재 설정된 웹 앱 URL</div>
                     <div class="font-mono text-[11px] text-emerald-300 break-all">
-                        현재 설정된 URL: <span id="devCurrentUrlDisplay">(비어 있음 — 로컬/탭 DB 모드)</span>
+                        <span id="devCurrentUrlDisplay">(확인 중)</span>
                     </div>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-black text-indigo-200">통합 Google Apps Script (AppSheet / Google Sheets 연동용 단일 코드)</span>
+                    <span class="font-black text-indigo-200">통합 Google Apps Script (getUser · Rooms · RoomMoves · Users 지원)</span>
                     <div class="flex gap-2">
                         <button onclick="testAppSheetPing()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold">연동 테스트 전송</button>
                         <button onclick="copyAppsScriptCode()" class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black shadow">📋 앱 시트 코드 복사</button>
@@ -1057,14 +975,7 @@
     </div>
 
     <script>
-        // =========================================================================
-        // [APP SHEET / GOOGLE APPS SCRIPT 연동 URL 설정 위치]
-        // =========================================================================
-        // 상단에서 이미 선언된 APPSHEET_WEBHOOK_URL 상수를 그대로 사용합니다.
-
-        // --- 1. 구글 시트·AppSheet 연동용 단일 Google Apps Script 코드 ---
-        const UNIFIED_APPS_SCRIPT_CODE = `// 보드게임즈 (BOARDGAMEZ) 통합 Google Sheets / AppSheet 웹앱 스크립트
-const SPREADSHEET_ID = SpreadsheetApp.getActiveSpreadsheet().getId();
+        const UNIFIED_APPS_SCRIPT_CODE = `const SPREADSHEET_ID = SpreadsheetApp.getActiveSpreadsheet().getId();
 
 function getOrCreateSheet(name, headers) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -1154,6 +1065,29 @@ function getRoomMovesFromSheet_(code, afterSeq) {
   return out;
 }
 
+function getUserFromSheet_(nickname) {
+  const nick = String(nickname || "").trim().toLowerCase();
+  if (!nick) return null;
+  const usersSheet = getOrCreateSheet("Users", ["UpdatedAt", "Nickname", "PasswordHash", "Gold", "Wins", "Losses", "EquippedTheme", "ProfileJson"]);
+  const rows = usersSheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][1] || "").trim().toLowerCase() === nick) {
+      let prof = {};
+      try { prof = JSON.parse(rows[i][7] || "{}"); } catch (err) {}
+      return {
+        nickname: String(rows[i][1] || ""),
+        password: String(rows[i][2] || ""),
+        gold: Number(rows[i][3] || 1000),
+        wins: Number(rows[i][4] || 0),
+        losses: Number(rows[i][5] || 0),
+        equippedTheme: String(rows[i][6] || "theme-wood"),
+        profile: prof
+      };
+    }
+  }
+  return null;
+}
+
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : "";
   if (action === "getRooms") {
@@ -1163,6 +1097,10 @@ function doGet(e) {
     const code = (e && e.parameter && e.parameter.code) ? String(e.parameter.code) : "";
     const afterSeq = (e && e.parameter && e.parameter.afterSeq) ? Number(e.parameter.afterSeq) : 0;
     return jsonResponse({ ok: true, moves: getRoomMovesFromSheet_(code, afterSeq) });
+  }
+  if (action === "getUser") {
+    const nickname = (e && e.parameter && e.parameter.nickname) ? String(e.parameter.nickname) : "";
+    return jsonResponse({ ok: true, user: getUserFromSheet_(nickname) });
   }
   return jsonResponse({ ok: true, service: "BOARDGAMEZ_APPSHEET_BRIDGE", timestamp: new Date().toISOString() });
 }
@@ -1224,17 +1162,12 @@ function doPost(e) {
       JSON.stringify(payload.data || {})
     ]);
 
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, action: action, savedAt: now }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return jsonResponse({ ok: true, action: action, savedAt: now });
   } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return jsonResponse({ ok: false, error: String(err) });
   }
 }`;
 
-        // --- 2. 상점 아이템 카탈로그 (경기 규칙에 영향을 주지 않는 테마 & 프로필 꾸미기 전용) ---
         const SHOP_CATALOG = {
             themes: [
                 { id: 'theme-wood', name: '우드 (Wood · 기본)', price: 0, freeDefault: true, desc: '따뜻한 전통 원목 보드와 기물 스타일', preview: 'linear-gradient(135deg,#ecc378,#c58b31)' },
@@ -1308,7 +1241,6 @@ function doPost(e) {
             alkkagi: 350
         };
 
-        // --- 3. 공유 DB & 계정/세션 상태 (중복 닉네임 방지 + 비밀번호 검증) ---
         const CLIENT_UID = 'cli_' + Math.random().toString(36).slice(2, 9);
         const channel = new BroadcastChannel('boardgamez_sync_v2');
 
@@ -1318,7 +1250,8 @@ function doPost(e) {
         }
 
         function saveAccountsDB(db) {
-            localStorage.setItem('boardgamez_accounts_v1', JSON.stringify(db));
+            try { localStorage.setItem('boardgamez_accounts_v1', JSON.stringify(db)); }
+            catch (e) {}
             channel.postMessage({ type: 'DB_SYNC' });
         }
 
@@ -1337,7 +1270,8 @@ function doPost(e) {
                     bg: 'pbg-default',
                     accent: '#f59e0b',
                     nickColor: 'nick-default',
-                    stickers: []
+                    stickers: [],
+                    customAvatar: null
                 },
                 dailyClaimedDate: '',
                 gamesPlayedCount: 0,
@@ -1346,16 +1280,75 @@ function doPost(e) {
             };
         }
 
+        function cacheCustomAvatarByNick(nick, profileObj) {
+            if (!nick) return;
+            try {
+                const cache = JSON.parse(localStorage.getItem('boardgamez_avatar_cache_v1') || '{}');
+                const k = String(nick).trim().toLowerCase();
+                if (profileObj && profileObj.customAvatar && profileObj.customAvatar.mode === 'image' && profileObj.customAvatar.src) {
+                    cache[k] = profileObj.customAvatar;
+                } else {
+                    delete cache[k];
+                }
+                localStorage.setItem('boardgamez_avatar_cache_v1', JSON.stringify(cache));
+            } catch (e) {}
+        }
+
+        function hydrateUserCustomAvatar(userObj) {
+            if (!userObj || !userObj.nickname) return;
+            userObj.profile = userObj.profile || {};
+            try {
+                const cache = JSON.parse(localStorage.getItem('boardgamez_avatar_cache_v1') || '{}');
+                const cachedImg = cache[String(userObj.nickname).trim().toLowerCase()];
+                if ((!userObj.profile.customAvatar || !userObj.profile.customAvatar.src) && cachedImg && cachedImg.src) {
+                    userObj.profile.customAvatar = cachedImg;
+                } else if (userObj.profile.customAvatar && userObj.profile.customAvatar.mode === 'image' && userObj.profile.customAvatar.src) {
+                    cacheCustomAvatarByNick(userObj.nickname, userObj.profile);
+                }
+            } catch (e) {}
+        }
+
+        function buildProfileSnapshot(userObj) {
+            if (!userObj) return null;
+            hydrateUserCustomAvatar(userObj);
+            return {
+                nickname: userObj.nickname,
+                wins: Number(userObj.wins || 0),
+                losses: Number(userObj.losses || 0),
+                profile: JSON.parse(JSON.stringify(userObj.profile || {}))
+            };
+        }
+
+        async function fetchRemoteUserFromSheet(nickname) {
+            if (!hasRemoteSheetSync() || !nickname) return null;
+            try {
+                const sep = APPSHEET_WEBHOOK_URL.includes('?') ? '&' : '?';
+                const res = await fetch(`${APPSHEET_WEBHOOK_URL.trim()}${sep}action=getUser&nickname=${encodeURIComponent(nickname)}&_t=${Date.now()}`, { cache: 'no-store' });
+                const data = await res.json();
+                if (data && data.ok && data.user && data.user.nickname) {
+                    return data.user;
+                }
+            } catch (err) {}
+            return null;
+        }
+
         let currentUser = null;
         let authMode = 'login';
 
         function persistCurrentUser(actionName = 'SAVE_USER_DATA', extraData = {}) {
             if (!currentUser) return;
+            hydrateUserCustomAvatar(currentUser);
             const db = loadAccountsDB();
             db[currentUser.nickname.toLowerCase()] = currentUser;
             saveAccountsDB(db);
             localStorage.setItem('boardgamez_active_nick', currentUser.nickname);
             updateAllProfileAndHeaderUI();
+            if (activeMode === 'online' && activeRoom) {
+                if (myRoomSide === 'host') activeRoom.hostProfile = buildProfileSnapshot(currentUser);
+                else if (myRoomSide === 'guest') activeRoom.guestProfile = buildProfileSnapshot(currentUser);
+                renderGamePlayersPanel();
+                syncRoomStateToSheet(activeRoom);
+            }
             pushToAppSheet(actionName, extraData);
         }
 
@@ -1403,6 +1396,24 @@ function doPost(e) {
                 return;
             }
             const isRegisteredUser = Boolean(currentUser && currentUser.nickname && !currentUser.nickname.startsWith('게스트_'));
+            if (isRegisteredUser) {
+                const remote = await fetchRemoteUserFromSheet(currentUser.nickname);
+                if (remote) {
+                    currentUser.gold = Number(remote.gold ?? currentUser.gold);
+                    currentUser.wins = Number(remote.wins ?? currentUser.wins);
+                    currentUser.losses = Number(remote.losses ?? currentUser.losses);
+                    if (remote.equippedTheme) currentUser.equippedTheme = remote.equippedTheme;
+                    if (remote.profile && Object.keys(remote.profile).length) {
+                        currentUser.profile = { ...currentUser.profile, ...remote.profile };
+                    }
+                    hydrateUserCustomAvatar(currentUser);
+                    const db = loadAccountsDB();
+                    db[currentUser.nickname.toLowerCase()] = currentUser;
+                    saveAccountsDB(db);
+                    applyThemeClass(currentUser.equippedTheme);
+                    updateAllProfileAndHeaderUI();
+                }
+            }
             await pushToAppSheet(isRegisteredUser ? 'AUTO_SYNC_ON_LOAD' : 'PING_ON_LOAD', {
                 clientUid: CLIENT_UID,
                 page: window.location.href || 'boardgamez'
@@ -1410,7 +1421,6 @@ function doPost(e) {
             await fetchRemoteRoomsFromSheet();
         }
 
-        // --- 4. 로그인 / 회원가입 / 중복 닉네임 차단 ---
         function openAuthModal() {
             document.getElementById('authErrorMsg').classList.add('hidden');
             document.getElementById('authNickInput').value = '';
@@ -1436,7 +1446,7 @@ function doPost(e) {
             }
         }
 
-        document.getElementById('authSubmitBtn').addEventListener('click', () => {
+        document.getElementById('authSubmitBtn').addEventListener('click', async () => {
             const nick = document.getElementById('authNickInput').value.trim();
             const pw = document.getElementById('authPwInput').value;
             const errEl = document.getElementById('authErrorMsg');
@@ -1455,10 +1465,10 @@ function doPost(e) {
 
             const db = loadAccountsDB();
             const key = nick.toLowerCase();
+            const remoteUser = await fetchRemoteUserFromSheet(nick);
 
             if (authMode === 'register') {
-                // 중복 닉네임 엄격 차단
-                if (db[key]) {
+                if (db[key] || remoteUser) {
                     errEl.textContent = `이미 사용 중인 닉네임입니다 ("${nick}"). 다른 닉네임을 입력해주세요!`;
                     errEl.classList.remove('hidden');
                     playWoodSound('error');
@@ -1475,17 +1485,32 @@ function doPost(e) {
                 pushToAppSheet('REGISTER_USER', { nickname: nick });
                 showToast(`🎉 "${nick}" 닉네임으로 가입 및 로그인되었습니다! (+1,000G)`, 'success');
             } else {
-                if (!db[key]) {
+                if (!db[key] && !remoteUser) {
                     errEl.textContent = '존재하지 않는 닉네임입니다. [새 닉네임 등록] 탭에서 먼저 등록해주세요.';
                     errEl.classList.remove('hidden');
                     return;
                 }
-                if (db[key].password !== pw) {
+                const candidate = db[key] || {
+                    ...createDefaultUserRecord(remoteUser.nickname || nick, pw),
+                    gold: Number(remoteUser.gold ?? 1000),
+                    wins: Number(remoteUser.wins ?? 0),
+                    losses: Number(remoteUser.losses ?? 0),
+                    equippedTheme: remoteUser.equippedTheme || 'theme-wood',
+                    profile: {
+                        ...createDefaultUserRecord(nick, pw).profile,
+                        ...(remoteUser.profile || {})
+                    }
+                };
+                if (candidate.password && candidate.password !== pw) {
                     errEl.textContent = '비밀번호가 일치하지 않습니다.';
                     errEl.classList.remove('hidden');
                     return;
                 }
-                currentUser = db[key];
+                candidate.password = pw;
+                hydrateUserCustomAvatar(candidate);
+                db[key] = candidate;
+                saveAccountsDB(db);
+                currentUser = candidate;
                 localStorage.setItem('boardgamez_active_nick', currentUser.nickname);
                 document.getElementById('authModal').classList.add('hidden');
                 applyThemeClass(currentUser.equippedTheme);
@@ -1505,7 +1530,6 @@ function doPost(e) {
             showToast('로그아웃되었습니다. 로그인 시 데이터가 저장됩니다.', 'info');
         }
 
-        // --- 4-B. 계정 설정 (닉네임 변경 · 비밀번호 변경 · 초기화 · 삭제) ---
         function setSettingsFeedback(msg, kind = 'info') {
             const el = document.getElementById('settingsFeedbackMsg');
             const styles = {
@@ -1551,6 +1575,10 @@ function doPost(e) {
                 return;
             }
 
+            hydrateUserCustomAvatar(currentUser);
+            if (currentUser.profile?.customAvatar?.mode === 'image') {
+                cacheCustomAvatarByNick(newNick, currentUser.profile);
+            }
             if (db[oldKey]) delete db[oldKey];
             currentUser.nickname = newNick;
             db[newKey] = currentUser;
@@ -1627,7 +1655,6 @@ function doPost(e) {
             showToast(`🗑️ "${deletedNick}" 계정이 삭제되었습니다.`, 'warn');
         });
 
-        // --- 5. 효과음 & 토스트 알림 ---
         function playWoodSound(type = 'move', vol = 0.85) {
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1656,7 +1683,6 @@ function doPost(e) {
                     return;
                 }
 
-                // 카야 나무 & 바둑돌 특유의 '탁!' 사운드
                 const body = ctx.createOscillator();
                 const bGain = ctx.createGain();
                 body.type = isNeon ? 'sine' : 'triangle';
@@ -1694,7 +1720,6 @@ function doPost(e) {
             setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2700);
         }
 
-        // --- 6. 화면 전환 & 헤더/프로필 동기화 ---
         function switchView(v) {
             document.getElementById('lobbyView').classList.add('hidden');
             document.getElementById('waitingView').classList.add('hidden');
@@ -1752,6 +1777,7 @@ function doPost(e) {
 
         function updateAllProfileAndHeaderUI() {
             if (!currentUser) return;
+            hydrateUserCustomAvatar(currentUser);
             document.getElementById('headerGoldText').textContent = `${currentUser.gold.toLocaleString()} G`;
             document.getElementById('shopGoldBadge').textContent = `🪙 ${currentUser.gold.toLocaleString()} G`;
             document.getElementById('headerAuthLabel').textContent = currentUser.nickname;
@@ -1777,7 +1803,6 @@ function doPost(e) {
             stRow.innerHTML = (p.stickers || []).map(id => `<span>${getStickerIcon(id)}</span>`).join('');
         }
 
-        // --- 7. 상점 & 테마 설정 & 프로필 스튜디오 ---
         let activeShopCategory = 'themes';
         function openShopModal(cat = 'themes') {
             activeShopCategory = cat;
@@ -1802,7 +1827,7 @@ function doPost(e) {
             items.forEach(item => {
                 const owned = currentUser.owned.includes(item.id);
                 const isEquippedTheme = activeShopCategory === 'themes' && currentUser.equippedTheme === item.id;
-                const isEquippedAv = activeShopCategory === 'avatars' && currentUser.profile.avatar === item.id;
+                const isEquippedAv = activeShopCategory === 'avatars' && currentUser.profile.avatar === item.id && !currentUser.profile.customAvatar;
                 const isEquippedBd = activeShopCategory === 'borders' && currentUser.profile.border === item.id;
                 const isEquippedBg = activeShopCategory === 'backgrounds' && currentUser.profile.bg === item.id;
                 const isEquippedNc = activeShopCategory === 'nickColors' && currentUser.profile.nickColor === item.id;
@@ -1860,7 +1885,9 @@ function doPost(e) {
                 currentUser.equippedTheme = id;
                 applyThemeClass(id);
             } else if (cat === 'avatars') {
+                currentUser.profile.customAvatar = null;
                 currentUser.profile.avatar = id;
+                cacheCustomAvatarByNick(currentUser.nickname, currentUser.profile);
             } else if (cat === 'borders') {
                 currentUser.profile.border = id;
             } else if (cat === 'backgrounds') {
@@ -1908,6 +1935,7 @@ function doPost(e) {
         }
 
         function openProfileStudioModal() {
+            hydrateUserCustomAvatar(currentUser);
             const p = currentUser.profile;
             const prev = document.getElementById('studioPreviewCard');
             prev.className = `${p.bg} ${p.border} rounded-2xl p-4 flex items-center gap-4 shadow-lg text-white`;
@@ -1960,7 +1988,7 @@ function doPost(e) {
                 });
                 selWrap.appendChild(div);
             };
-            renderGroup('보유 프로필 사진', 'avatars', id => p.avatar === id);
+            renderGroup('보유 프로필 사진', 'avatars', id => p.avatar === id && !p.customAvatar);
             renderGroup('보유 프로필 테두리', 'borders', id => p.border === id);
             renderGroup('보유 프로필 배경', 'backgrounds', id => p.bg === id);
             renderGroup('보유 닉네임 컬러', 'nickColors', id => p.nickColor === id);
@@ -1992,6 +2020,7 @@ function doPost(e) {
                     ctx.drawImage(img, 0, 0, w, h);
                     const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
                     currentUser.profile.customAvatar = { mode: 'image', src: dataUrl };
+                    cacheCustomAvatarByNick(currentUser.nickname, currentUser.profile);
                     persistCurrentUser('UPDATE_CUSTOM_AVATAR_IMAGE', { mode: 'image' });
                     playWoodSound('coin');
                     openProfileStudioModal();
@@ -2013,6 +2042,7 @@ function doPost(e) {
                 return;
             }
             currentUser.profile.customAvatar = { mode: 'badge', text, bg, fg };
+            cacheCustomAvatarByNick(currentUser.nickname, currentUser.profile);
             persistCurrentUser('UPDATE_CUSTOM_AVATAR_BADGE', { mode: 'badge', text, bg, fg });
             playWoodSound('coin');
             openProfileStudioModal();
@@ -2021,13 +2051,13 @@ function doPost(e) {
 
         document.getElementById('clearCustomAvatarBtn').addEventListener('click', () => {
             currentUser.profile.customAvatar = null;
+            cacheCustomAvatarByNick(currentUser.nickname, currentUser.profile);
             persistCurrentUser('CLEAR_CUSTOM_AVATAR', {});
             playWoodSound('move', 0.7);
             openProfileStudioModal();
             showToast('기본 아바타로 복귀했습니다.', 'info');
         });
 
-        // --- 8. 출석·미션 & 로비 채팅 & 6자리 방 ---
         function openPerksModal() {
             const today = new Date().toISOString().slice(0, 10);
             const claimedToday = currentUser.dailyClaimedDate === today;
@@ -2078,12 +2108,13 @@ function doPost(e) {
         }
 
         function saveRoomsMap(m) {
-            localStorage.setItem('boardgamez_rooms_v1', JSON.stringify(m));
+            try { localStorage.setItem('boardgamez_rooms_v1', JSON.stringify(m)); }
+            catch (e) {}
             channel.postMessage({ type: 'ROOMS_SYNC' });
         }
 
         let remoteMoveSeq = 0;
-        let seenRemoteMoveSeqs = new Set();
+        let seenRemoteMoveKeys = new Set();
         let crossDevicePollTimer = null;
 
         function hasRemoteSheetSync() {
@@ -2118,7 +2149,7 @@ function doPost(e) {
                             merged[k] = localMap[k];
                         }
                     });
-                    localStorage.setItem('boardgamez_rooms_v1', JSON.stringify(merged));
+                    try { localStorage.setItem('boardgamez_rooms_v1', JSON.stringify(merged)); } catch (e) {}
                     renderLobbyRooms();
 
                     if (activeRoom && merged[activeRoom.code]) {
@@ -2129,6 +2160,8 @@ function doPost(e) {
                             startGame(activeRoom.gameKey, 'online', myRoomSide === 'host' ? 1 : 2);
                         } else if (changed && !document.getElementById('waitingView').classList.contains('hidden')) {
                             renderWaitingRoom();
+                        } else if (changed && !document.getElementById('gameView').classList.contains('hidden') && activeMode === 'online') {
+                            renderGamePlayersPanel();
                         }
                     } else if (activeRoom && !merged[activeRoom.code] && !document.getElementById('waitingView').classList.contains('hidden')) {
                         activeRoom = null;
@@ -2150,10 +2183,11 @@ function doPost(e) {
                     data.moves.sort((a, b) => Number(a.seq) - Number(b.seq));
                     for (const item of data.moves) {
                         const seqNum = Number(item.seq || 0);
+                        const dedupKey = `${seqNum}_${String(item.sender || '')}`;
                         if (seqNum > remoteMoveSeq) remoteMoveSeq = seqNum;
-                        if (seenRemoteMoveSeqs.has(seqNum)) continue;
-                        seenRemoteMoveSeqs.add(seqNum);
-                        if (item.sender !== CLIENT_UID && item.payload) {
+                        if (seenRemoteMoveKeys.has(dedupKey)) continue;
+                        seenRemoteMoveKeys.add(dedupKey);
+                        if (item.sender && item.sender !== CLIENT_UID && item.payload) {
                             applyRemoteMove(item.payload);
                         }
                     }
@@ -2169,8 +2203,9 @@ function doPost(e) {
                     fetchRemoteRoomsFromSheet();
                 } else if (!document.getElementById('gameView').classList.contains('hidden') && activeMode === 'online') {
                     fetchRemoteRoomMovesFromSheet();
+                    fetchRemoteRoomsFromSheet();
                 }
-            }, 1500);
+            }, 900);
         }
 
         let activeRoom = null, myRoomSide = null;
@@ -2181,7 +2216,8 @@ function doPost(e) {
             const room = {
                 code, gameKey, gameLabel,
                 hostNick: currentUser.nickname,
-                guestNick: null, guestReady: false, started: false,
+                hostProfile: buildProfileSnapshot(currentUser),
+                guestNick: null, guestProfile: null, guestReady: false, started: false,
                 updatedAt: Date.now()
             };
             const map = loadRoomsMap();
@@ -2190,7 +2226,7 @@ function doPost(e) {
             syncRoomStateToSheet(room);
             activeRoom = room; myRoomSide = 'host';
             remoteMoveSeq = 0;
-            seenRemoteMoveSeqs = new Set();
+            seenRemoteMoveKeys = new Set();
             renderWaitingRoom();
             switchView('waiting');
             showToast(`방 코드 [${code}] 생성 완료!`, 'success');
@@ -2206,6 +2242,7 @@ function doPost(e) {
             const r = map[code];
             if (!r || r.started) { showToast('존재하지 않거나 이미 시작된 방입니다.', 'error'); return; }
             r.guestNick = currentUser.nickname;
+            r.guestProfile = buildProfileSnapshot(currentUser);
             r.guestReady = false;
             r.updatedAt = Date.now();
             map[code] = r;
@@ -2213,7 +2250,7 @@ function doPost(e) {
             syncRoomStateToSheet(r);
             activeRoom = r; myRoomSide = 'guest';
             remoteMoveSeq = 0;
-            seenRemoteMoveSeqs = new Set();
+            seenRemoteMoveKeys = new Set();
             renderWaitingRoom();
             switchView('waiting');
         }
@@ -2369,7 +2406,7 @@ function doPost(e) {
             if (!txt) return;
             const msgs = getChatMessages();
             msgs.push({ nick: currentUser.nickname, text: txt });
-            localStorage.setItem('boardgamez_chat_v1', JSON.stringify(msgs.slice(-40)));
+            try { localStorage.setItem('boardgamez_chat_v1', JSON.stringify(msgs.slice(-40))); } catch (e) {}
             inp.value = '';
             channel.postMessage({ type: 'CHAT_SYNC' });
             renderLobbyChat();
@@ -2385,19 +2422,24 @@ function doPost(e) {
                         activeRoom = fresh;
                         if (activeRoom.started && !document.getElementById('waitingView').classList.contains('hidden')) {
                             startGame(activeRoom.gameKey, 'online', myRoomSide === 'host' ? 1 : 2);
-                        } else {
+                        } else if (!document.getElementById('waitingView').classList.contains('hidden')) {
                             renderWaitingRoom();
+                        } else if (!document.getElementById('gameView').classList.contains('hidden') && activeMode === 'online') {
+                            renderGamePlayersPanel();
                         }
                     }
                 }
             } else if (ev.data.type === 'CHAT_SYNC') {
                 renderLobbyChat();
             } else if (ev.data.type === 'REMOTE_MOVE' && activeRoom && ev.data.code === activeRoom.code && ev.data.sender !== CLIENT_UID) {
-                applyRemoteMove(ev.data.payload);
+                const key = `${ev.data.seq}_${ev.data.sender}`;
+                if (!seenRemoteMoveKeys.has(key)) {
+                    seenRemoteMoveKeys.add(key);
+                    applyRemoteMove(ev.data.payload);
+                }
             }
         };
 
-        // --- 9. 개발자 전용 탭 (비밀번호: eunryul0416) ---
         function openDevGateModal() {
             document.getElementById('devPwInput').value = '';
             document.getElementById('devPwError').classList.add('hidden');
@@ -2409,7 +2451,7 @@ function doPost(e) {
             if (pw === 'eunryul0416') {
                 document.getElementById('devGateModal').classList.add('hidden');
                 document.getElementById('appsScriptCodeArea').value = UNIFIED_APPS_SCRIPT_CODE;
-                document.getElementById('devCurrentUrlDisplay').textContent = APPSHEET_WEBHOOK_URL && APPSHEET_WEBHOOK_URL.trim() ? APPSHEET_WEBHOOK_URL : '(비어 있음 — 18번째 줄에 URL을 붙여넣으세요)';
+                document.getElementById('devCurrentUrlDisplay').textContent = APPSHEET_WEBHOOK_URL && APPSHEET_WEBHOOK_URL.trim() ? APPSHEET_WEBHOOK_URL : '(비어 있음)';
                 document.getElementById('devConsoleModal').classList.remove('hidden');
                 playWoodSound('coin');
             } else {
@@ -2421,20 +2463,73 @@ function doPost(e) {
             const ta = document.getElementById('appsScriptCodeArea');
             ta.select();
             document.execCommand('copy');
-            showToast('📋 앱 시트(GAS) 코드가 복사되었습니다! Apps Script 편집기에 붙여넣으세요.', 'success');
+            showToast('📋 앱 시트(GAS) 코드가 복사되었습니다!', 'success');
         }
 
         function testAppSheetPing() {
             pushToAppSheet('DEV_PING_TEST', { note: 'Developer test ping' });
-            showToast('연동 테스트 요청을 전송했습니다. 상단 상태 표시를 확인하세요.', 'info');
+            showToast('연동 테스트 요청을 전송했습니다.', 'info');
         }
 
-        // --- 10. 5종 게임 통합 엔진 (쇼기 / 바둑 / 오목 / 체스 / 알까기) ---
         let activeGame = 'shogi';
         let activeMode = 'ai-medium';
         let mySideNum = 1;
         let matchFinished = false;
         let moveHistoryLog = [];
+
+        function renderGamePlayersPanel() {
+            const p1Lbl = document.getElementById('p1Label');
+            const p2Lbl = document.getElementById('p2Label');
+            const p1Sub = document.getElementById('p1SubInfo');
+            const p2Sub = document.getElementById('p2SubInfo');
+            const p1Av = document.getElementById('p1AvatarBox');
+            const p2Av = document.getElementById('p2AvatarBox');
+
+            if (activeMode === 'online' && activeRoom) {
+                const hostSnap = activeRoom.hostProfile || { nickname: activeRoom.hostNick || '방장(1P)', wins: 0, losses: 0, profile: {} };
+                const guestSnap = activeRoom.guestProfile || { nickname: activeRoom.guestNick || '도전자(2P)', wins: 0, losses: 0, profile: {} };
+                hydrateUserCustomAvatar(hostSnap);
+                hydrateUserCustomAvatar(guestSnap);
+
+                const hSt = (hostSnap.profile?.stickers || []).map(id => getStickerIcon(id)).join(' ');
+                const gSt = (guestSnap.profile?.stickers || []).map(id => getStickerIcon(id)).join(' ');
+                p1Lbl.innerHTML = `<span class="${hostSnap.profile?.nickColor || 'nick-default'}">${hostSnap.nickname}</span> ${hSt}`;
+                p1Sub.textContent = `선공(1P) · ${hostSnap.wins || 0}승 ${hostSnap.losses || 0}패`;
+                renderAvatarIntoElement(p1Av, hostSnap.profile);
+                p1Av.style.borderColor = hostSnap.profile?.accent || '#f59e0b';
+
+                p2Lbl.innerHTML = `<span class="${guestSnap.profile?.nickColor || 'nick-default'}">${guestSnap.nickname}</span> ${gSt}`;
+                p2Sub.textContent = `후공(2P) · ${guestSnap.wins || 0}승 ${guestSnap.losses || 0}패`;
+                renderAvatarIntoElement(p2Av, guestSnap.profile);
+                p2Av.style.borderColor = guestSnap.profile?.accent || '#22d3ee';
+                return;
+            }
+
+            const mine = buildProfileSnapshot(currentUser);
+            p1Lbl.textContent = `${mine.nickname} (선공/1P)`;
+            p1Sub.textContent = `${mine.wins}승 ${mine.losses}패`;
+            renderAvatarIntoElement(p1Av, mine.profile);
+            p1Av.style.borderColor = mine.profile?.accent || '#f59e0b';
+
+            if (activeMode.startsWith('ai-')) {
+                p2Lbl.textContent = `AI (${activeMode.replace('ai-', '').toUpperCase()})`;
+                p2Sub.textContent = '인공지능 대전';
+                renderAvatarIntoElement(p2Av, { avatar: 'av-owl' });
+                p2Av.style.borderColor = '#94a3b8';
+            } else {
+                p2Lbl.textContent = '2P (후공)';
+                p2Sub.textContent = '2인 로컬 대전';
+                renderAvatarIntoElement(p2Av, { avatar: 'av-fox' });
+                p2Av.style.borderColor = '#38bdf8';
+            }
+        }
+
+        function renderCurrentBoard() {
+            if (activeGame === 'shogi') renderShogi();
+            else if (activeGame === 'go9' || activeGame === 'go13') renderGo();
+            else if (activeGame === 'gomoku') renderGomoku();
+            else if (activeGame === 'chess') renderChess();
+        }
 
         function startGame(gameType, mode, sideNum = 1) {
             activeGame = gameType;
@@ -2459,6 +2554,7 @@ function doPost(e) {
             document.getElementById('alkkagiStageCanvas').classList.toggle('hidden', !isAlk);
 
             switchView('game');
+            renderGamePlayersPanel();
             refreshMoveLog();
 
             if (gameType === 'shogi') initShogi();
@@ -2525,15 +2621,45 @@ function doPost(e) {
 
         function sendRemoteMove(payload) {
             if (activeMode === 'online' && activeRoom) {
-                channel.postMessage({ type: 'REMOTE_MOVE', code: activeRoom.code, sender: CLIENT_UID, payload });
+                const seq = Date.now() * 100 + Math.floor(Math.random() * 90 + 10);
+                seenRemoteMoveKeys.add(`${seq}_${CLIENT_UID}`);
+                channel.postMessage({ type: 'REMOTE_MOVE', code: activeRoom.code, sender: CLIENT_UID, seq, payload });
                 if (hasRemoteSheetSync()) {
-                    const seq = Date.now();
                     pushToAppSheet('PUSH_ROOM_MOVE', {
                         code: activeRoom.code,
                         sender: CLIENT_UID,
                         seq,
                         payload
                     });
+                }
+            }
+        }
+
+        function applyRemoteMove(payload) {
+            if (!payload || !payload.g || matchFinished) return;
+            if (payload.g === 'shogi' && activeGame === 'shogi' && payload.move) {
+                doShogiMove(payload.move, Boolean(payload.prom), true);
+            } else if (payload.g === 'go' && (activeGame === 'go9' || activeGame === 'go13')) {
+                if (payload.pass) doGoPass(true);
+                else if (typeof payload.r === 'number' && typeof payload.c === 'number') doGoMove(payload.r, payload.c, true, false);
+            } else if (payload.g === 'gomoku' && activeGame === 'gomoku' && typeof payload.r === 'number' && typeof payload.c === 'number') {
+                doGomokuMove(payload.r, payload.c, true, false);
+            } else if (payload.g === 'chess' && activeGame === 'chess' && payload.move) {
+                doChessMove(payload.move, payload.prom || 'Q', true);
+            } else if (payload.g === 'alkkagi' && activeGame === 'alkkagi' && payload.shot) {
+                const cv = document.getElementById('alkkagiStageCanvas');
+                const sz = cv.width;
+                const s = alkStones.find(x => x.alive && x.o === payload.shot.o && Math.hypot(x.x - payload.shot.nx * sz, x.y - payload.shot.ny * sz) < sz * 0.16)
+                    || alkStones.find(x => x.alive && x.o === payload.shot.o);
+                if (s) {
+                    s.x = payload.shot.nx * sz;
+                    s.y = payload.shot.ny * sz;
+                    s.vx = payload.shot.nvx * sz;
+                    s.vy = payload.shot.nvy * sz;
+                    alkTurn = payload.shot.o;
+                    alkMoving = true;
+                    logMove(`${payload.shot.o === 1 ? '●' : '○'} 상대 슈팅`);
+                    stepAlk();
                 }
             }
         }
@@ -2554,7 +2680,6 @@ function doPost(e) {
             doShogiMove(m, false, false);
         });
 
-        // --- 10-A. 쇼기 (9x9) ---
         const S_LABELS = {
             K: '王', R: '飛', B: '角', G: '金', S: '銀', N: '桂', L: '香', P: '歩',
             '+R': '龍', '+B': '馬', '+S': '全', '+N': '圭', '+L': '杏', '+P': 'と'
@@ -2582,22 +2707,13 @@ function doPost(e) {
                 1: { R: 0, B: 0, G: 0, S: 0, N: 0, L: 0, P: 0 },
                 2: { R: 0, B: 0, G: 0, S: 0, N: 0, L: 0, P: 0 }
             };
-            sTurn = 1;
-            sSel = null;
-            sLegal = [];
-            sLast = null;
-            sPromoPend = null;
-            sHist = [];
-            document.getElementById('p1Label').textContent = '선공 (先手 · 1P)';
-            document.getElementById('p2Label').textContent = activeMode === 'local' ? '후공 (後手 · 2P)' : '후공 (後手 · AI)';
+            sTurn = 1; sSel = null; sLegal = []; sLast = null; sPromoPend = null; sHist = [];
             document.getElementById('gameExtraBar').innerHTML = '';
             document.getElementById('stageGuideText').textContent = '말을 선택해 이동하거나, 잡은 말(駒台)을 클릭해 빈칸에 내려놓으세요. 상대 3줄 진영 출입 시 승격(成)할 수 있습니다.';
             renderShogi();
         }
 
-        function sCanPromoZone(owner, r) {
-            return owner === 1 ? r <= 2 : r >= 6;
-        }
+        function sCanPromoZone(owner, r) { return owner === 1 ? r <= 2 : r >= 6; }
 
         function sMovesFrom(b, r, c) {
             const p = b[r][c];
@@ -2614,38 +2730,24 @@ function doPost(e) {
                 let nr = r + dr, nc = c + dc;
                 while (nr >= 0 && nr < 9 && nc >= 0 && nc < 9) {
                     const canP = Boolean(S_PROM_MAP[p.t]) && (sCanPromoZone(p.o, r) || sCanPromoZone(p.o, nr));
-                    if (!b[nr][nc]) {
-                        out.push({ fromR: r, fromC: c, toR: nr, toC: nc, canP, drop: false });
-                    } else {
-                        if (b[nr][nc].o !== p.o) {
-                            out.push({ fromR: r, fromC: c, toR: nr, toC: nc, canP, drop: false });
-                        }
+                    if (!b[nr][nc]) out.push({ fromR: r, fromC: c, toR: nr, toC: nc, canP, drop: false });
+                    else {
+                        if (b[nr][nc].o !== p.o) out.push({ fromR: r, fromC: c, toR: nr, toC: nc, canP, drop: false });
                         break;
                     }
-                    nr += dr;
-                    nc += dc;
+                    nr += dr; nc += dc;
                 }
             };
             const goldSteps = [[d, -1], [d, 0], [d, 1], [0, -1], [0, 1], [-d, 0]];
-
-            if (p.t === 'P') {
-                addStep(d, 0);
-            } else if (p.t === 'L') {
-                addSlide(d, 0);
-            } else if (p.t === 'N') {
-                addStep(d * 2, -1);
-                addStep(d * 2, 1);
-            } else if (p.t === 'S') {
-                [[d, -1], [d, 0], [d, 1], [-d, -1], [-d, 1]].forEach(([a, b1]) => addStep(a, b1));
-            } else if (p.t === 'G' || ['+S', '+N', '+L', '+P'].includes(p.t)) {
-                goldSteps.forEach(([a, b1]) => addStep(a, b1));
-            } else if (p.t === 'K') {
-                for (let a = -1; a <= 1; a++) for (let b1 = -1; b1 <= 1; b1++) if (a || b1) addStep(a, b1);
-            } else if (p.t === 'R') {
-                [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b1]) => addSlide(a, b1));
-            } else if (p.t === 'B') {
-                [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b1]) => addSlide(a, b1));
-            } else if (p.t === '+R') {
+            if (p.t === 'P') addStep(d, 0);
+            else if (p.t === 'L') addSlide(d, 0);
+            else if (p.t === 'N') { addStep(d * 2, -1); addStep(d * 2, 1); }
+            else if (p.t === 'S') [[d, -1], [d, 0], [d, 1], [-d, -1], [-d, 1]].forEach(([a, b1]) => addStep(a, b1));
+            else if (p.t === 'G' || ['+S', '+N', '+L', '+P'].includes(p.t)) goldSteps.forEach(([a, b1]) => addStep(a, b1));
+            else if (p.t === 'K') for (let a = -1; a <= 1; a++) for (let b1 = -1; b1 <= 1; b1++) if (a || b1) addStep(a, b1);
+            else if (p.t === 'R') [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b1]) => addSlide(a, b1));
+            else if (p.t === 'B') [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b1]) => addSlide(a, b1));
+            else if (p.t === '+R') {
                 [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b1]) => addSlide(a, b1));
                 [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b1]) => addStep(a, b1));
             } else if (p.t === '+B') {
@@ -2658,21 +2760,14 @@ function doPost(e) {
         function sDrops(b, owner, type) {
             const out = [];
             for (let r = 0; r < 9; r++) {
-                if (type === 'P' || type === 'L') {
-                    if ((owner === 1 && r === 0) || (owner === 2 && r === 8)) continue;
-                }
-                if (type === 'N') {
-                    if ((owner === 1 && r <= 1) || (owner === 2 && r >= 7)) continue;
-                }
+                if ((type === 'P' || type === 'L') && ((owner === 1 && r === 0) || (owner === 2 && r === 8))) continue;
+                if (type === 'N' && ((owner === 1 && r <= 1) || (owner === 2 && r >= 7))) continue;
                 for (let c = 0; c < 9; c++) {
                     if (b[r][c] !== null) continue;
                     if (type === 'P') {
                         let hasOwnPawnInCol = false;
                         for (let rr = 0; rr < 9; rr++) {
-                            if (b[rr][c] && b[rr][c].o === owner && b[rr][c].t === 'P') {
-                                hasOwnPawnInCol = true;
-                                break;
-                            }
+                            if (b[rr][c] && b[rr][c].o === owner && b[rr][c].t === 'P') { hasOwnPawnInCol = true; break; }
                         }
                         if (hasOwnPawnInCol) continue;
                     }
@@ -2698,22 +2793,14 @@ function doPost(e) {
                     btn.innerHTML = `<span>${S_LABELS[t]}</span>${cnt > 1 ? `<span class="font-mono text-[10px]">×${cnt}</span>` : ''}`;
                     btn.onclick = () => {
                         if (matchFinished || sTurn !== owner) return;
-                        if ((activeMode.startsWith('ai-') && sTurn === 2) || (activeMode === 'online' && sTurn !== mySideNum)) return;
-                        if (isSel) {
-                            sSel = null;
-                            sLegal = [];
-                        } else {
-                            sSel = { drop: true, owner, pieceType: t };
-                            sLegal = sDrops(sBoard, owner, t);
-                            playWoodSound('move', 0.6);
-                        }
+                        if ((activeMode !== 'online' && activeMode.startsWith('ai-') && sTurn === 2) || (activeMode === 'online' && sTurn !== mySideNum)) return;
+                        if (isSel) { sSel = null; sLegal = []; }
+                        else { sSel = { drop: true, owner, pieceType: t }; sLegal = sDrops(sBoard, owner, t); playWoodSound('move', 0.6); }
                         renderShogi();
                     };
                     box.appendChild(btn);
                 }
-                if (!any) {
-                    box.innerHTML = '<span class="text-[10px] opacity-60 px-1">잡은 말 없음</span>';
-                }
+                if (!any) box.innerHTML = '<span class="text-[10px] opacity-60 px-1">잡은 말 없음</span>';
             });
         }
 
@@ -2739,9 +2826,7 @@ function doPost(e) {
                 capturedObj = sBoard[m.toR][m.toC];
                 if (capturedObj) {
                     const baseType = S_UNPROM_MAP[capturedObj.t] || capturedObj.t;
-                    if (baseType !== 'K') {
-                        sHands[sTurn][baseType] = (sHands[sTurn][baseType] || 0) + 1;
-                    }
+                    if (baseType !== 'K') sHands[sTurn][baseType] = (sHands[sTurn][baseType] || 0) + 1;
                 }
                 nextType = (prom && S_PROM_MAP[moving.t]) ? S_PROM_MAP[moving.t] : moving.t;
                 sBoard[m.toR][m.toC] = { t: nextType, o: sTurn };
@@ -2754,8 +2839,7 @@ function doPost(e) {
             logMove(`${mark}${S_LABELS[nextType] || nextType}${coord}${prom ? '成' : ''}${m.drop ? '打' : ''}`);
             if (!rem) sendRemoteMove({ g: 'shogi', move: m, prom });
 
-            sSel = null;
-            sLegal = [];
+            sSel = null; sLegal = [];
             const prevTurn = sTurn;
             sTurn = sTurn === 1 ? 2 : 1;
             playWoodSound(capturedObj ? 'capture' : 'move');
@@ -2767,7 +2851,7 @@ function doPost(e) {
             }
 
             renderShogi();
-            if (!matchFinished && activeMode.startsWith('ai-') && sTurn === 2) {
+            if (!matchFinished && activeMode !== 'online' && activeMode.startsWith('ai-') && sTurn === 2) {
                 setTimeout(runShogiAI, 280);
             }
         }
@@ -2784,7 +2868,9 @@ function doPost(e) {
             document.getElementById('p1Stat').textContent = `지닌 말 ${c1}개`;
             document.getElementById('p2Stat').textContent = `지닌 말 ${c2}개`;
             document.getElementById('turnBannerText').textContent = sTurn === 1 ? '▲ 선공 (1P) 차례' : '▽ 후공 (2P/AI) 차례';
-            document.getElementById('turnSubText').textContent = sSel ? '이동하거나 놓을 칸을 선택하세요' : '내 말 또는 駒台 기물을 선택하세요';
+            document.getElementById('turnSubText').textContent = activeMode === 'online'
+                ? (sTurn === mySideNum ? '내 차례입니다' : '상대방 착수 대기 중...')
+                : (sSel ? '이동하거나 놓을 칸을 선택하세요' : '내 말 또는 駒台 기물을 선택하세요');
 
             renderShogiHands();
 
@@ -2819,7 +2905,7 @@ function doPost(e) {
 
                     cell.onclick = () => {
                         if (matchFinished) return;
-                        if ((activeMode.startsWith('ai-') && sTurn === 2) || (activeMode === 'online' && sTurn !== mySideNum)) return;
+                        if ((activeMode !== 'online' && activeMode.startsWith('ai-') && sTurn === 2) || (activeMode === 'online' && sTurn !== mySideNum)) return;
 
                         const matched = sLegal.find(x => x.toR === r && x.toC === c);
                         if (matched) {
@@ -2828,10 +2914,7 @@ function doPost(e) {
                                 ((movingPiece.t === 'P' || movingPiece.t === 'L') && ((sTurn === 1 && r === 0) || (sTurn === 2 && r === 8))) ||
                                 (movingPiece.t === 'N' && ((sTurn === 1 && r <= 1) || (sTurn === 2 && r >= 7)))
                             );
-                            if (matched.canP && mustPromo) {
-                                doShogiMove(matched, true, false);
-                                return;
-                            }
+                            if (matched.canP && mustPromo) { doShogiMove(matched, true, false); return; }
                             if (matched.canP && movingPiece && S_PROM_MAP[movingPiece.t]) {
                                 sPromoPend = matched;
                                 document.getElementById('shogiPromoYesGlyph').textContent = S_LABELS[S_PROM_MAP[movingPiece.t]];
@@ -2848,8 +2931,7 @@ function doPost(e) {
                             sLegal = sMovesFrom(sBoard, r, c);
                             playWoodSound('move', 0.6);
                         } else {
-                            sSel = null;
-                            sLegal = [];
+                            sSel = null; sLegal = [];
                         }
                         renderShogi();
                     };
@@ -2860,51 +2942,28 @@ function doPost(e) {
 
         function runShogiAI() {
             try {
-                if (matchFinished || sTurn !== 2) return;
+                if (matchFinished || activeMode === 'online' || sTurn !== 2) return;
                 const list = [];
-                for (let r = 0; r < 9; r++) {
-                    for (let c = 0; c < 9; c++) {
-                        if (sBoard[r][c] && sBoard[r][c].o === 2) {
-                            sMovesFrom(sBoard, r, c).forEach(m => list.push({ m, prom: m.canP }));
-                        }
-                    }
+                for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+                    if (sBoard[r][c] && sBoard[r][c].o === 2) sMovesFrom(sBoard, r, c).forEach(m => list.push({ m, prom: m.canP }));
                 }
                 for (const t of ['R', 'B', 'G', 'S', 'N', 'L', 'P']) {
-                    if ((sHands[2][t] || 0) > 0) {
-                        sDrops(sBoard, 2, t).forEach(m => list.push({ m, prom: false }));
-                    }
+                    if ((sHands[2][t] || 0) > 0) sDrops(sBoard, 2, t).forEach(m => list.push({ m, prom: false }));
                 }
-                if (!list.length) {
-                    finishMatchWithGold(1, '외통수 승리!', '후공 AI가 더 이상 둘 수 있는 수가 없습니다.');
-                    return;
-                }
-                list.sort((a, b) => {
-                    const sa = (a.prom ? 200 : 0) + (!a.m.drop && sBoard[a.m.toR][a.m.toC] ? 400 : 0);
-                    const sb = (b.prom ? 200 : 0) + (!b.m.drop && sBoard[b.m.toR][b.m.toC] ? 400 : 0);
-                    return sb - sa;
-                });
+                if (!list.length) { finishMatchWithGold(1, '외통수 승리!', '후공 AI가 더 이상 둘 수 있는 수가 없습니다.'); return; }
+                list.sort((a, b) => ((b.prom ? 200 : 0) + (!b.m.drop && sBoard[b.m.toR][b.m.toC] ? 400 : 0)) - ((a.prom ? 200 : 0) + (!a.m.drop && sBoard[a.m.toR][a.m.toC] ? 400 : 0)));
                 const poolSize = activeMode === 'ai-easy' ? 7 : (activeMode === 'ai-hard' ? 2 : 4);
                 const pick = list[Math.floor(Math.random() * Math.min(list.length, poolSize))];
                 doShogiMove(pick.m, pick.prom, false);
-            } catch (e) {
-                console.error(e);
-            }
+            } catch (e) {}
         }
 
-        // --- 10-B. 바둑 (9x9 / 13x13) ---
         let gSize = 9, gBoard, gTurn, gCap, gKo, gLast, gPass, gHist = [];
 
         function initGo(size) {
             gSize = size;
             gBoard = Array.from({ length: gSize }, () => Array(gSize).fill(0));
-            gTurn = 1;
-            gCap = { 1: 0, 2: 0 };
-            gKo = null;
-            gLast = null;
-            gPass = 0;
-            gHist = [];
-            document.getElementById('p1Label').textContent = '흑돌 (선공)';
-            document.getElementById('p2Label').textContent = activeMode === 'local' ? '백돌 (후공)' : '백돌 (후공 · AI)';
+            gTurn = 1; gCap = { 1: 0, 2: 0 }; gKo = null; gLast = null; gPass = 0; gHist = [];
             document.getElementById('gameExtraBar').innerHTML = `<button onclick="doGoPass(false)" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">패스 (Pass)</button>`;
             document.getElementById('stageGuideText').textContent = '활로가 없는 상대 돌을 따내고, 양측 연속 패스 시 자동 계가됩니다.';
             renderGo();
@@ -2913,10 +2972,7 @@ function doPost(e) {
         function gGetGroup(b, r, c) {
             const col = b[r][c];
             if (!col) return { stones: [], libs: new Set() };
-            const stones = [];
-            const libs = new Set();
-            const vis = new Set([`${r},${c}`]);
-            const stack = [[r, c]];
+            const stones = [], libs = new Set(), vis = new Set([`${r},${c}`]), stack = [[r, c]];
             while (stack.length) {
                 const [cr, cc] = stack.pop();
                 stones.push([cr, cc]);
@@ -2924,10 +2980,7 @@ function doPost(e) {
                     const nr = cr + dr, nc = cc + dc;
                     if (nr >= 0 && nr < gSize && nc >= 0 && nc < gSize) {
                         if (b[nr][nc] === 0) libs.add(`${nr},${nc}`);
-                        else if (b[nr][nc] === col && !vis.has(`${nr},${nc}`)) {
-                            vis.add(`${nr},${nc}`);
-                            stack.push([nr, nc]);
-                        }
+                        else if (b[nr][nc] === col && !vis.has(`${nr},${nc}`)) { vis.add(`${nr},${nc}`); stack.push([nr, nc]); }
                     }
                 }
             }
@@ -2940,8 +2993,7 @@ function doPost(e) {
             const nb = b.map(x => [...x]);
             nb[r][c] = col;
             const opp = col === 1 ? 2 : 1;
-            let taken = 0;
-            let lastCapturedPt = null;
+            let taken = 0, lastCapturedPt = null;
             const checked = new Set();
             for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
                 const nr = r + dr, nc = c + dc;
@@ -2973,95 +3025,86 @@ function doPost(e) {
             document.getElementById('turnBannerText').textContent = gTurn === 1 ? '● 흑돌 차례' : '○ 백돌 차례';
             document.getElementById('turnSubText').textContent = `패스 ${gPass}/2 · 덤 6.5집`;
 
-            for (let r = 0; r < gSize; r++) {
-                for (let c = 0; c < gSize; c++) {
-                    const cell = document.createElement('div');
-                    cell.className = 'relative flex items-center justify-center cursor-pointer';
-                    cell.innerHTML = `
-                        <div class="absolute inset-x-0 top-1/2 h-[1px] board-cell-border border-t ${c === 0 ? 'left-1/2' : ''} ${c === gSize - 1 ? 'right-1/2' : ''}"></div>
-                        <div class="absolute inset-y-0 left-1/2 w-[1px] board-cell-border border-l ${r === 0 ? 'top-1/2' : ''} ${r === gSize - 1 ? 'bottom-1/2' : ''}"></div>
-                    `;
-                    const v = gBoard[r][c];
-                    if (v) {
-                        const last = gLast && gLast.r === r && gLast.c === c;
-                        cell.insertAdjacentHTML('beforeend', `<div class="w-[86%] h-[86%] rounded-full z-10 flex items-center justify-center ${v === 1 ? 'go-stone-black' : 'go-stone-white'}">${last ? `<span class="w-1.5 h-1.5 rounded-full ${v === 1 ? 'bg-amber-400' : 'bg-rose-500'}"></span>` : ''}</div>`);
-                    }
-                    cell.onclick = () => doGoMove(r, c, false, false);
-                    el.appendChild(cell);
+            for (let r = 0; r < gSize; r++) for (let c = 0; c < gSize; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'relative flex items-center justify-center cursor-pointer';
+                cell.innerHTML = `
+                    <div class="absolute inset-x-0 top-1/2 h-[1px] board-cell-border border-t ${c === 0 ? 'left-1/2' : ''} ${c === gSize - 1 ? 'right-1/2' : ''}"></div>
+                    <div class="absolute inset-y-0 left-1/2 w-[1px] board-cell-border border-l ${r === 0 ? 'top-1/2' : ''} ${r === gSize - 1 ? 'bottom-1/2' : ''}"></div>
+                `;
+                const v = gBoard[r][c];
+                if (v) {
+                    const last = gLast && gLast.r === r && gLast.c === c;
+                    cell.insertAdjacentHTML('beforeend', `<div class="w-[86%] h-[86%] rounded-full z-10 flex items-center justify-center ${v === 1 ? 'go-stone-black' : 'go-stone-white'}">${last ? `<span class="w-1.5 h-1.5 rounded-full ${v === 1 ? 'bg-amber-400' : 'bg-rose-500'}"></span>` : ''}</div>`);
                 }
+                cell.onclick = () => doGoMove(r, c, false, false);
+                el.appendChild(cell);
             }
         }
 
-        function doGoMove(r,c,rem=false,fromAI=false){
-            if(matchFinished)return;
-            if(!rem&&!fromAI&&((activeMode.startsWith('ai-')&&gTurn===2)||(activeMode==='online'&&gTurn!==mySideNum)))return;
-            const res=gTry(gBoard,r,c,gTurn,gKo);
-            if(!res){if(!rem)showToast('착수 금지 위치(자충수 또는 패)입니다.','warn');return;}
-            gHist.push({b:gBoard.map(x=>[...x]),t:gTurn,cap:{...gCap},ko:gKo,l:gLast});
-            gBoard=res.nb; gCap[gTurn]+=res.taken; gKo=res.nextKo; gLast={r,c}; gPass=0;
-            logMove(`${gTurn===1?'●':'○'}(${c+1},${r+1})${res.taken?` +${res.taken}`:''}`);
-            if(!rem)sendRemoteMove({g:'go',r,c});
-            gTurn=gTurn===1?2:1;
-            playWoodSound(res.taken?'capture':'move');
+        function doGoMove(r, c, rem = false, fromAI = false) {
+            if (matchFinished) return;
+            if (!rem && !fromAI && ((activeMode !== 'online' && activeMode.startsWith('ai-') && gTurn === 2) || (activeMode === 'online' && gTurn !== mySideNum))) return;
+            const res = gTry(gBoard, r, c, gTurn, gKo);
+            if (!res) { if (!rem) showToast('착수 금지 위치(자충수 또는 패)입니다.', 'warn'); return; }
+            gHist.push({ b: gBoard.map(x => [...x]), t: gTurn, cap: { ...gCap }, ko: gKo, l: gLast });
+            gBoard = res.nb; gCap[gTurn] += res.taken; gKo = res.nextKo; gLast = { r, c }; gPass = 0;
+            logMove(`${gTurn === 1 ? '●' : '○'}(${c + 1},${r + 1})${res.taken ? ` +${res.taken}` : ''}`);
+            if (!rem) sendRemoteMove({ g: 'go', r, c });
+            gTurn = gTurn === 1 ? 2 : 1;
+            playWoodSound(res.taken ? 'capture' : 'move');
             renderGo();
-            if(!matchFinished&&activeMode.startsWith('ai-')&&gTurn===2)setTimeout(runGoAI,260);
+            if (!matchFinished && activeMode !== 'online' && activeMode.startsWith('ai-') && gTurn === 2) setTimeout(runGoAI, 260);
         }
-        function doGoPass(rem=false){
-            if(matchFinished)return;
-            gHist.push({b:gBoard.map(x=>[...x]),t:gTurn,cap:{...gCap},ko:gKo,l:gLast});
+
+        function doGoPass(rem = false) {
+            if (matchFinished) return;
+            if (!rem && activeMode === 'online' && gTurn !== mySideNum) return;
+            gHist.push({ b: gBoard.map(x => [...x]), t: gTurn, cap: { ...gCap }, ko: gKo, l: gLast });
             gPass++;
-            logMove(`${gTurn===1?'●':'○'} 패스`);
-            if(!rem)sendRemoteMove({g:'go',pass:true});
-            if(gPass>=2){
-                let bTerr=0,wTerr=0;
-                for(let r=0;r<gSize;r++)for(let c=0;c<gSize;c++){
-                    if(gBoard[r][c]===1)bTerr++;
-                    else if(gBoard[r][c]===2)wTerr++;
+            logMove(`${gTurn === 1 ? '●' : '○'} 패스`);
+            if (!rem) sendRemoteMove({ g: 'go', pass: true });
+            if (gPass >= 2) {
+                let bTerr = 0, wTerr = 0;
+                for (let r = 0; r < gSize; r++) for (let c = 0; c < gSize; c++) {
+                    if (gBoard[r][c] === 1) bTerr++;
+                    else if (gBoard[r][c] === 2) wTerr++;
                 }
-                const bScore=bTerr+gCap[1];
-                const wScore=wTerr+gCap[2]+6.5;
-                const winNum=bScore>=wScore?1:2;
-                finishMatchWithGold(winNum,winNum===1?'흑 승 (계가)':'백 승 (계가)',`흑 ${bScore}집 vs 백 ${wScore}집 (덤 6.5집)`);
+                const bScore = bTerr + gCap[1];
+                const wScore = wTerr + gCap[2] + 6.5;
+                const winNum = bScore >= wScore ? 1 : 2;
+                finishMatchWithGold(winNum, winNum === 1 ? '흑 승 (계가)' : '백 승 (계가)', `흑 ${bScore}집 vs 백 ${wScore}집 (덤 6.5집)`);
                 return;
             }
-            gTurn=gTurn===1?2:1;
-            playWoodSound('move',0.7);
+            gTurn = gTurn === 1 ? 2 : 1;
+            playWoodSound('move', 0.7);
             renderGo();
-            if(!matchFinished&&activeMode.startsWith('ai-')&&gTurn===2)setTimeout(runGoAI,260);
+            if (!matchFinished && activeMode !== 'online' && activeMode.startsWith('ai-') && gTurn === 2) setTimeout(runGoAI, 260);
         }
 
-        function runGoAI(){
+        function runGoAI() {
             try {
-                if(matchFinished||gTurn!==2)return;
-                if(moveHistoryLog.length>gSize*gSize*0.85){doGoPass(false);return;}
-                let best=null,bs=-1e9;
-                const mid=(gSize-1)/2;
-                for(let r=0;r<gSize;r++){
-                    for(let c=0;c<gSize;c++){
-                        const res=gTry(gBoard,r,c,2,gKo);
-                        if(!res)continue;
-                        const centerBonus=(gSize-Math.abs(mid-r)-Math.abs(mid-c))*2;
-                        const sc=res.taken*35+centerBonus+Math.random()*8;
-                        if(sc>bs){bs=sc;best={r,c};}
-                    }
+                if (matchFinished || activeMode === 'online' || gTurn !== 2) return;
+                if (moveHistoryLog.length > gSize * gSize * 0.85) { doGoPass(false); return; }
+                let best = null, bs = -1e9;
+                const mid = (gSize - 1) / 2;
+                for (let r = 0; r < gSize; r++) for (let c = 0; c < gSize; c++) {
+                    const res = gTry(gBoard, r, c, 2, gKo);
+                    if (!res) continue;
+                    const centerBonus = (gSize - Math.abs(mid - r) - Math.abs(mid - c)) * 2;
+                    const sc = res.taken * 35 + centerBonus + Math.random() * 8;
+                    if (sc > bs) { bs = sc; best = { r, c }; }
                 }
-                if(best)doGoMove(best.r,best.c,false,true);
+                if (best) doGoMove(best.r, best.c, false, true);
                 else doGoPass(false);
-            } catch (e) {
-                console.error(e);
-            }
+            } catch (e) {}
         }
 
-        // --- 10-C. 오목 (15x15) ---
         let mBoard, mTurn, mLast, mHist = [], mRenju = false;
 
         function initGomoku() {
             mBoard = Array.from({ length: 15 }, () => Array(15).fill(0));
-            mTurn = 1;
-            mLast = null;
-            mHist = [];
-            document.getElementById('p1Label').textContent = '● 흑돌 (선공)';
-            document.getElementById('p2Label').textContent = activeMode === 'local' ? '○ 백돌 (후공)' : '○ 백돌 (후공 · AI)';
+            mTurn = 1; mLast = null; mHist = [];
             document.getElementById('gameExtraBar').innerHTML = `<button onclick="mRenju=!mRenju;showToast(mRenju?'렌주 룰(흑 삼삼 금지) 활성':'일반 룰 적용','info');" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">렌주 룰 토글</button>`;
             document.getElementById('stageGuideText').textContent = '가로·세로·대각선으로 5개의 돌을 먼저 연속으로 놓으면 승리합니다.';
             renderGomoku();
@@ -3072,305 +3115,302 @@ function doPost(e) {
                 let cnt = 1;
                 for (const s of [-1, 1]) {
                     let nr = r + dr * s, nc = c + dc * s;
-                    while (nr >= 0 && nr < 15 && nc >= 0 && nc < 15 && b[nr][nc] === col) {
-                        cnt++;
-                        nr += dr * s;
-                        nc += dc * s;
-                    }
+                    while (nr >= 0 && nr < 15 && nc >= 0 && nc < 15 && b[nr][nc] === col) { cnt++; nr += dr * s; nc += dc * s; }
                 }
                 if (cnt >= 5) return true;
             }
             return false;
         }
 
-        function doGomokuMove(r,c,rem=false,fromAI=false){
-            if(matchFinished||mBoard[r][c]!==0)return;
-            if(!rem&&!fromAI&&((activeMode.startsWith('ai-')&&mTurn===2)||(activeMode==='online'&&mTurn!==mySideNum)))return;
-            mHist.push({b:mBoard.map(x=>[...x]),t:mTurn,l:mLast});
-            mBoard[r][c]=mTurn; mLast={r,c};
-            logMove(`${mTurn===1?'●':'○'}(${String.fromCharCode(65+c)}${15-r})`);
-            if(!rem)sendRemoteMove({g:'gomoku',r,c});
+        function doGomokuMove(r, c, rem = false, fromAI = false) {
+            if (matchFinished || mBoard[r][c] !== 0) return;
+            if (!rem && !fromAI && ((activeMode !== 'online' && activeMode.startsWith('ai-') && mTurn === 2) || (activeMode === 'online' && mTurn !== mySideNum))) return;
+            mHist.push({ b: mBoard.map(x => [...x]), t: mTurn, l: mLast });
+            mBoard[r][c] = mTurn; mLast = { r, c };
+            logMove(`${mTurn === 1 ? '●' : '○'}(${String.fromCharCode(65 + c)}${15 - r})`);
+            if (!rem) sendRemoteMove({ g: 'gomoku', r, c });
             playWoodSound('move');
-            if(mHasFive(mBoard,r,c,mTurn)){renderGomoku();finishMatchWithGold(mTurn,mTurn===1?'오목 승리!':'오목 패배','5목을 완성했습니다!');return;}
-            mTurn=mTurn===1?2:1; renderGomoku();
-            if(!matchFinished&&activeMode.startsWith('ai-')&&mTurn===2)setTimeout(runGomokuAI,220);
+            if (mHasFive(mBoard, r, c, mTurn)) { renderGomoku(); finishMatchWithGold(mTurn, mTurn === 1 ? '오목 승리!' : '오목 패배', '5목을 완성했습니다!'); return; }
+            mTurn = mTurn === 1 ? 2 : 1; renderGomoku();
+            if (!matchFinished && activeMode !== 'online' && activeMode.startsWith('ai-') && mTurn === 2) setTimeout(runGomokuAI, 220);
         }
-        function runGomokuAI(){
+
+        function runGomokuAI() {
             try {
-                let best=null,bs=-1;
-                const scorePt=(r,c,col)=>{
-                    let tot=0;
-                    for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){
-                        let cnt=1;
-                        for(const s of[-1,1]){let nr=r+dr*s,nc=c+dc*s;while(nr>=0&&nr<15&&nc>=0&&nc<15&&mBoard[nr][nc]===col){cnt++;nr+=dr*s;nc+=dc*s;}}
-                        if(cnt>=5)tot+=50000;else if(cnt===4)tot+=6000;else if(cnt===3)tot+=900;else if(cnt===2)tot+=120;
+                if (matchFinished || activeMode === 'online' || mTurn !== 2) return;
+                let best = null, bs = -1;
+                const scorePt = (r, c, col) => {
+                    let tot = 0;
+                    for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+                        let cnt = 1;
+                        for (const s of [-1, 1]) { let nr = r + dr * s, nc = c + dc * s; while (nr >= 0 && nr < 15 && nc >= 0 && nc < 15 && mBoard[nr][nc] === col) { cnt++; nr += dr * s; nc += dc * s; } }
+                        if (cnt >= 5) tot += 50000; else if (cnt === 4) tot += 6000; else if (cnt === 3) tot += 900; else if (cnt === 2) tot += 120;
                     }
                     return tot;
                 };
-                for(let r=0;r<15;r++)for(let c=0;c<15;c++)if(mBoard[r][c]===0){
-                    const sc=scorePt(r,c,2)*1.1+scorePt(r,c,1)+(7-Math.abs(7-r))+(7-Math.abs(7-c))+Math.random()*5;
-                    if(sc>bs){bs=sc;best={r,c};}
+                for (let r = 0; r < 15; r++) for (let c = 0; c < 15; c++) if (mBoard[r][c] === 0) {
+                    const sc = scorePt(r, c, 2) * 1.1 + scorePt(r, c, 1) + (7 - Math.abs(7 - r)) + (7 - Math.abs(7 - c)) + Math.random() * 5;
+                    if (sc > bs) { bs = sc; best = { r, c }; }
                 }
-                if(best)doGomokuMove(best.r,best.c,false,true);
-            } catch (e) { console.error(e); }
+                if (best) doGomokuMove(best.r, best.c, false, true);
+            } catch (e) {}
         }
 
-        function renderGomoku(){
-            const el=document.getElementById('gridStage');
-            el.className='board-surface-themed w-full h-full grid border-2 relative p-1';
-            el.style.gridTemplateColumns='repeat(15,minmax(0,1fr))';
-            el.style.gridTemplateRows='repeat(15,minmax(0,1fr))';
-            el.innerHTML='';
-            document.getElementById('turnBannerText').textContent=mTurn===1?'흑돌 차례':'백돌 차례';
-            for(let r=0;r<15;r++)for(let c=0;c<15;c++){
-                const cell=document.createElement('div');
-                cell.className='relative flex items-center justify-center cursor-pointer';
-                cell.innerHTML=`<div class="absolute inset-x-0 top-1/2 h-[1px] board-cell-border border-t ${c===0?'left-1/2':''} ${c===14?'right-1/2':''}"></div><div class="absolute inset-y-0 left-1/2 w-[1px] board-cell-border border-l ${r===0?'top-1/2':''} ${r===14?'bottom-1/2':''}"></div>`;
-                const v=mBoard[r][c];
-                if(v){const last=mLast&&mLast.r===r&&mLast.c===c;cell.insertAdjacentHTML('beforeend',`<div class="w-[86%] h-[86%] rounded-full z-10 flex items-center justify-center ${v===1?'go-stone-black':'go-stone-white'}">${last?`<span class="w-1.5 h-1.5 rounded-full ${v===1?'bg-amber-400':'bg-rose-500'}"></span>`:''}</div>`);}
-                cell.onclick=()=>doGomokuMove(r,c,false);
+        function renderGomoku() {
+            const el = document.getElementById('gridStage');
+            el.className = 'board-surface-themed w-full h-full grid border-2 relative p-1';
+            el.style.gridTemplateColumns = 'repeat(15,minmax(0,1fr))';
+            el.style.gridTemplateRows = 'repeat(15,minmax(0,1fr))';
+            el.innerHTML = '';
+            document.getElementById('turnBannerText').textContent = mTurn === 1 ? '흑돌 차례' : '백돌 차례';
+            for (let r = 0; r < 15; r++) for (let c = 0; c < 15; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'relative flex items-center justify-center cursor-pointer';
+                cell.innerHTML = `<div class="absolute inset-x-0 top-1/2 h-[1px] board-cell-border border-t ${c === 0 ? 'left-1/2' : ''} ${c === 14 ? 'right-1/2' : ''}"></div><div class="absolute inset-y-0 left-1/2 w-[1px] board-cell-border border-l ${r === 0 ? 'top-1/2' : ''} ${r === 14 ? 'bottom-1/2' : ''}"></div>`;
+                const v = mBoard[r][c];
+                if (v) { const last = mLast && mLast.r === r && mLast.c === c; cell.insertAdjacentHTML('beforeend', `<div class="w-[86%] h-[86%] rounded-full z-10 flex items-center justify-center ${v === 1 ? 'go-stone-black' : 'go-stone-white'}">${last ? `<span class="w-1.5 h-1.5 rounded-full ${v === 1 ? 'bg-amber-400' : 'bg-rose-500'}"></span>` : ''}</div>`); }
+                cell.onclick = () => doGomokuMove(r, c, false);
                 el.appendChild(cell);
             }
         }
 
-        // --- 10-D. 체스 (8x8) ---
-        const C_GLYPHS={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
-        let cBoard, cTurn, cSel, cLegal, cLast, cPromoPend, cHist=[];
-        function initChess(){
-            cBoard=Array.from({length:8},()=>Array(8).fill(null));
-            const back=['R','N','B','Q','K','B','N','R'];
-            for(let c=0;c<8;c++){cBoard[0][c]={t:back[c],o:2};cBoard[1][c]={t:'P',o:2};cBoard[6][c]={t:'P',o:1};cBoard[7][c]={t:back[c],o:1};}
-            cTurn=1; cSel=null; cLegal=[]; cLast=null; cHist=[];
-            document.getElementById('p1Label').textContent='백 (White · 선공)';
-            document.getElementById('p2Label').textContent=activeMode==='local'?'흑 (Black · 후공)':'흑 (Black · AI)';
-            document.getElementById('gameExtraBar').innerHTML='';
-            document.getElementById('stageGuideText').textContent='상대 킹을 체크메이트하면 승리합니다.';
+        const C_GLYPHS = { wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙', bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟' };
+        let cBoard, cTurn, cSel, cLegal, cLast, cPromoPend, cHist = [];
+        function initChess() {
+            cBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
+            const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+            for (let c = 0; c < 8; c++) { cBoard[0][c] = { t: back[c], o: 2 }; cBoard[1][c] = { t: 'P', o: 2 }; cBoard[6][c] = { t: 'P', o: 1 }; cBoard[7][c] = { t: back[c], o: 1 }; }
+            cTurn = 1; cSel = null; cLegal = []; cLast = null; cHist = [];
+            document.getElementById('gameExtraBar').innerHTML = '';
+            document.getElementById('stageGuideText').textContent = '상대 킹을 체크메이트하면 승리합니다.';
             renderChess();
         }
-        function cPseudo(b,r,c){
-            const p=b[r][c]; if(!p)return[];
-            const out=[],d=p.o===1?-1:1;
-            const add=(nr,nc)=>{if(nr>=0&&nr<8&&nc>=0&&nc<8&&(!b[nr][nc]||b[nr][nc].o!==p.o))out.push({fromR:r,fromC:c,toR:nr,toC:nc,prom:p.t==='P'&&(nr===0||nr===7)});};
-            const sl=(dr,dc)=>{let nr=r+dr,nc=c+dc;while(nr>=0&&nr<8&&nc>=0&&nc<8){if(!b[nr][nc])out.push({fromR:r,fromC:c,toR:nr,toC:nc});else{if(b[nr][nc].o!==p.o)out.push({fromR:r,fromC:c,toR:nr,toC:nc});break;}nr+=dr;nc+=dc;}};
-            if(p.t==='P'){
-                if(r+d>=0&&r+d<8&&!b[r+d][c]){add(r+d,c);if(((p.o===1&&r===6)||(p.o===2&&r===1))&&!b[r+d*2][c])add(r+d*2,c);}
-                for(const dc of[-1,1]){const nr=r+d,nc=c+dc;if(nr>=0&&nr<8&&nc>=0&&nc<8&&b[nr][nc]&&b[nr][nc].o!==p.o)add(nr,nc);}
-            } else if(p.t==='N')[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([a,b1])=>add(r+a,c+b1));
-            else if(p.t==='B')[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b1])=>sl(a,b1));
-            else if(p.t==='R')[[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b1])=>sl(a,b1));
-            else if(p.t==='Q')[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b1])=>sl(a,b1));
-            else if(p.t==='K'){for(let a=-1;a<=1;a++)for(let b1=-1;b1<=1;b1++)if(a||b1)add(r+a,c+b1);}
+        function cPseudo(b, r, c) {
+            const p = b[r][c]; if (!p) return [];
+            const out = [], d = p.o === 1 ? -1 : 1;
+            const add = (nr, nc) => { if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && (!b[nr][nc] || b[nr][nc].o !== p.o)) out.push({ fromR: r, fromC: c, toR: nr, toC: nc, prom: p.t === 'P' && (nr === 0 || nr === 7) }); };
+            const sl = (dr, dc) => { let nr = r + dr, nc = c + dc; while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) { if (!b[nr][nc]) out.push({ fromR: r, fromC: c, toR: nr, toC: nc }); else { if (b[nr][nc].o !== p.o) out.push({ fromR: r, fromC: c, toR: nr, toC: nc }); break; } nr += dr; nc += dc; } };
+            if (p.t === 'P') {
+                if (r + d >= 0 && r + d < 8 && !b[r + d][c]) { add(r + d, c); if (((p.o === 1 && r === 6) || (p.o === 2 && r === 1)) && !b[r + d * 2][c]) add(r + d * 2, c); }
+                for (const dc of [-1, 1]) { const nr = r + d, nc = c + dc; if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && b[nr][nc] && b[nr][nc].o !== p.o) add(nr, nc); }
+            } else if (p.t === 'N') [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]].forEach(([a, b1]) => add(r + a, c + b1));
+            else if (p.t === 'B') [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b1]) => sl(a, b1));
+            else if (p.t === 'R') [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b1]) => sl(a, b1));
+            else if (p.t === 'Q') [[-1, -1], [-1, 1], [1, -1], [1, 1], [-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b1]) => sl(a, b1));
+            else if (p.t === 'K') for (let a = -1; a <= 1; a++) for (let b1 = -1; b1 <= 1; b1++) if (a || b1) add(r + a, c + b1);
             return out;
         }
-        function cInCheck(b,o){
-            let kr=-1,kc=-1;
-            for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]?.o===o&&b[r][c]?.t==='K'){kr=r;kc=c;}
-            if(kr===-1)return true;
-            const opp=o===1?2:1;
-            for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]?.o===opp&&cPseudo(b,r,c).some(m=>m.toR===kr&&m.toC===kc))return true;
+        function cInCheck(b, o) {
+            let kr = -1, kc = -1;
+            for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c]?.o === o && b[r][c]?.t === 'K') { kr = r; kc = c; }
+            if (kr === -1) return true;
+            const opp = o === 1 ? 2 : 1;
+            for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c]?.o === opp && cPseudo(b, r, c).some(m => m.toR === kr && m.toC === kc)) return true;
             return false;
         }
-        function cLegalFrom(r,c){
-            const p=cBoard[r][c]; if(!p)return[];
-            return cPseudo(cBoard,r,c).filter(m=>{
-                const nb=cBoard.map(x=>x.map(y=>y?{...y}:null)); nb[m.toR][m.toC]={...p}; nb[r][c]=null;
-                return !cInCheck(nb,p.o);
+        function cLegalFrom(r, c) {
+            const p = cBoard[r][c]; if (!p) return [];
+            return cPseudo(cBoard, r, c).filter(m => {
+                const nb = cBoard.map(x => x.map(y => y ? { ...y } : null)); nb[m.toR][m.toC] = { ...p }; nb[r][c] = null;
+                return !cInCheck(nb, p.o);
             });
         }
-        function doChessMove(m,prom='Q',rem=false){
-            cHist.push({b:cBoard.map(x=>x.map(y=>y?{...y}:null)),t:cTurn,l:cLast});
-            const p=cBoard[m.fromR][m.fromC], cap=Boolean(cBoard[m.toR][m.toC]);
-            cBoard[m.toR][m.toC]={t:m.prom?prom:p.t,o:cTurn}; cBoard[m.fromR][m.fromC]=null;
-            cLast={fromR:m.fromR,fromC:m.fromC,toR:m.toR,toC:m.toC};
-            logMove(`${cTurn===1?'♔':'♚'}${String.fromCharCode(97+m.toC)}${8-m.toR}`);
-            if(!rem)sendRemoteMove({g:'chess',move:m,prom});
-            cSel=null; cLegal=[];
-            const prev=cTurn; cTurn=cTurn===1?2:1;
-            playWoodSound(cap?'capture':'move');
+        function doChessMove(m, prom = 'Q', rem = false) {
+            cHist.push({ b: cBoard.map(x => x.map(y => y ? { ...y } : null)), t: cTurn, l: cLast });
+            const p = cBoard[m.fromR][m.fromC], cap = Boolean(cBoard[m.toR][m.toC]);
+            cBoard[m.toR][m.toC] = { t: m.prom ? prom : p.t, o: cTurn }; cBoard[m.fromR][m.fromC] = null;
+            cLast = { fromR: m.fromR, fromC: m.fromC, toR: m.toR, toC: m.toC };
+            logMove(`${cTurn === 1 ? '♔' : '♚'}${String.fromCharCode(97 + m.toC)}${8 - m.toR}`);
+            if (!rem) sendRemoteMove({ g: 'chess', move: m, prom });
+            cSel = null; cLegal = [];
+            const prev = cTurn; cTurn = cTurn === 1 ? 2 : 1;
+            playWoodSound(cap ? 'capture' : 'move');
             renderChess();
-            let any=false;
-            for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(cBoard[r][c]?.o===cTurn&&cLegalFrom(r,c).length>0)any=true;
-            if(!any){finishMatchWithGold(prev,cInCheck(cBoard,cTurn)?'체크메이트 승리!':'스테일메이트','대국이 종료되었습니다.');return;}
-            if(!matchFinished&&activeMode.startsWith('ai-')&&cTurn===2)setTimeout(runChessAI,260);
+            let any = false;
+            for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (cBoard[r][c]?.o === cTurn && cLegalFrom(r, c).length > 0) any = true;
+            if (!any) { finishMatchWithGold(prev, cInCheck(cBoard, cTurn) ? '체크메이트 승리!' : '스테일메이트', '대국이 종료되었습니다.'); return; }
+            if (!matchFinished && activeMode !== 'online' && activeMode.startsWith('ai-') && cTurn === 2) setTimeout(runChessAI, 260);
         }
-        function finishChessPromo(t){if(!cPromoPend)return;const m=cPromoPend;cPromoPend=null;document.getElementById('chessPromoBox').classList.add('hidden');doChessMove(m,t,false);}
-        function runChessAI(){
-            const all=[];
-            for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(cBoard[r][c]?.o===2)cLegalFrom(r,c).forEach(m=>all.push(m));
-            if(!all.length)return;
-            all.sort((a,b)=>(cBoard[b.toR][b.toC]?500:0)-(cBoard[a.toR][a.toC]?500:0));
-            doChessMove(all[Math.floor(Math.random()*Math.min(all.length,3))],'Q',false);
+        function finishChessPromo(t) { if (!cPromoPend) return; const m = cPromoPend; cPromoPend = null; document.getElementById('chessPromoBox').classList.add('hidden'); doChessMove(m, t, false); }
+        function runChessAI() {
+            if (matchFinished || activeMode === 'online' || cTurn !== 2) return;
+            const all = [];
+            for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (cBoard[r][c]?.o === 2) cLegalFrom(r, c).forEach(m => all.push(m));
+            if (!all.length) return;
+            all.sort((a, b) => (cBoard[b.toR][b.toC] ? 500 : 0) - (cBoard[a.toR][a.toC] ? 500 : 0));
+            doChessMove(all[Math.floor(Math.random() * Math.min(all.length, 3))], 'Q', false);
         }
-        function renderChess(){
-            const el=document.getElementById('gridStage');
-            el.className='board-surface-themed w-full h-full grid border-2 relative';
-            el.style.gridTemplateColumns='repeat(8,minmax(0,1fr))';
-            el.style.gridTemplateRows='repeat(8,minmax(0,1fr))';
-            el.innerHTML='';
-            const chk=cInCheck(cBoard,cTurn);
-            document.getElementById('turnBannerText').textContent=chk?'⚠️ 체크 (Check)!':(cTurn===1?'백 (White) 차례':'흑 (Black) 차례');
-            for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-                const cell=document.createElement('div');
-                cell.className=`relative flex items-center justify-center cursor-pointer ${(r+c)%2===1?'bg-black/25':'bg-white/25'}`;
-                if(cLast&&((cLast.toR===r&&cLast.toC===c)||(cLast.fromR===r&&cLast.fromC===c)))cell.classList.add('cell-last-move');
-                const p=cBoard[r][c];
-                if(p){
-                    if(p.t==='K'&&p.o===cTurn&&chk)cell.classList.add('cell-check');
-                    const sel=cSel&&cSel.r===r&&cSel.c===c;
-                    cell.innerHTML=`<span class="text-2xl sm:text-4xl ${sel?'scale-125':''} ${p.o===1?'text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.85)]':'text-stone-950'}">${C_GLYPHS[(p.o===1?'w':'b')+p.t]}</span>`;
+        function renderChess() {
+            const el = document.getElementById('gridStage');
+            el.className = 'board-surface-themed w-full h-full grid border-2 relative';
+            el.style.gridTemplateColumns = 'repeat(8,minmax(0,1fr))';
+            el.style.gridTemplateRows = 'repeat(8,minmax(0,1fr))';
+            el.innerHTML = '';
+            const chk = cInCheck(cBoard, cTurn);
+            document.getElementById('turnBannerText').textContent = chk ? '⚠️ 체크 (Check)!' : (cTurn === 1 ? '백 (White) 차례' : '흑 (Black) 차례');
+            for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+                const cell = document.createElement('div');
+                cell.className = `relative flex items-center justify-center cursor-pointer ${(r + c) % 2 === 1 ? 'bg-black/25' : 'bg-white/25'}`;
+                if (cLast && ((cLast.toR === r && cLast.toC === c) || (cLast.fromR === r && cLast.fromC === c))) cell.classList.add('cell-last-move');
+                const p = cBoard[r][c];
+                if (p) {
+                    if (p.t === 'K' && p.o === cTurn && chk) cell.classList.add('cell-check');
+                    const sel = cSel && cSel.r === r && cSel.c === c;
+                    cell.innerHTML = `<span class="text-2xl sm:text-4xl ${sel ? 'scale-125' : ''} ${p.o === 1 ? 'text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.85)]' : 'text-stone-950'}">${C_GLYPHS[(p.o === 1 ? 'w' : 'b') + p.t]}</span>`;
                 }
-                const lm=cLegal.find(x=>x.toR===r&&x.toC===c);
-                if(lm){if(p)cell.insertAdjacentHTML('beforeend','<div class="valid-capture-ring"></div>');else cell.insertAdjacentHTML('beforeend','<div class="valid-move-dot"></div>');}
-                cell.onclick=()=>{
-                    if(matchFinished||(activeMode.startsWith('ai-')&&cTurn===2)||(activeMode==='online'&&cTurn!==mySideNum))return;
-                    const f=cLegal.find(x=>x.toR===r&&x.toC===c);
-                    if(f){if(f.prom){cPromoPend=f;document.getElementById('chessPromoBox').classList.remove('hidden');}else doChessMove(f,'Q',false);return;}
-                    if(p&&p.o===cTurn){cSel={r,c};cLegal=cLegalFrom(r,c);playWoodSound('move',0.6);}
-                    else{cSel=null;cLegal=[];}
+                const lm = cLegal.find(x => x.toR === r && x.toC === c);
+                if (lm) { if (p) cell.insertAdjacentHTML('beforeend', '<div class="valid-capture-ring"></div>'); else cell.insertAdjacentHTML('beforeend', '<div class="valid-move-dot"></div>'); }
+                cell.onclick = () => {
+                    if (matchFinished || (activeMode !== 'online' && activeMode.startsWith('ai-') && cTurn === 2) || (activeMode === 'online' && cTurn !== mySideNum)) return;
+                    const f = cLegal.find(x => x.toR === r && x.toC === c);
+                    if (f) { if (f.prom) { cPromoPend = f; document.getElementById('chessPromoBox').classList.remove('hidden'); } else doChessMove(f, 'Q', false); return; }
+                    if (p && p.o === cTurn) { cSel = { r, c }; cLegal = cLegalFrom(r, c); playWoodSound('move', 0.6); }
+                    else { cSel = null; cLegal = []; }
                     renderChess();
                 };
                 el.appendChild(cell);
             }
         }
 
-        // --- 10-E. 알까기 (2D 물리 엔진) ---
-        let alkStones=[], alkTurn=1, alkDrag=null, alkCurr=null, alkMoving=false, alkAnimFrame=null;
-        function initAlkkagi(){
-            const cv=document.getElementById('alkkagiStageCanvas');
-            const sz=Math.max(280,Math.floor(cv.parentElement.getBoundingClientRect().width));
-            cv.width=sz; cv.height=sz;
-            const rad=sz*0.036;
-            alkStones=[];
-            [0.2,0.35,0.5,0.65,0.8].forEach((xr,i)=>{
-                alkStones.push({o:1,x:sz*xr,y:sz*0.84,vx:0,vy:0,r:rad,alive:true});
-                alkStones.push({o:2,x:sz*xr,y:sz*0.16,vx:0,vy:0,r:rad,alive:true});
+        let alkStones = [], alkTurn = 1, alkDrag = null, alkCurr = null, alkMoving = false, alkAnimFrame = null;
+        function initAlkkagi() {
+            const cv = document.getElementById('alkkagiStageCanvas');
+            const sz = Math.max(280, Math.floor(cv.parentElement.getBoundingClientRect().width));
+            cv.width = sz; cv.height = sz;
+            const rad = sz * 0.036;
+            alkStones = [];
+            [0.2, 0.35, 0.5, 0.65, 0.8].forEach((xr) => {
+                alkStones.push({ o: 1, x: sz * xr, y: sz * 0.84, vx: 0, vy: 0, r: rad, alive: true });
+                alkStones.push({ o: 2, x: sz * xr, y: sz * 0.16, vx: 0, vy: 0, r: rad, alive: true });
             });
-            alkTurn=1; alkDrag=null; alkCurr=null; alkMoving=false;
-            document.getElementById('p1Label').textContent='흑돌 팀 (아래)';
-            document.getElementById('p2Label').textContent=activeMode==='local'?'백돌 팀 (위)':'백돌 팀 (위 · AI)';
-            document.getElementById('gameExtraBar').innerHTML='';
-            document.getElementById('stageGuideText').textContent='내 돌을 반대 방향으로 드래그해 날려 상대 돌을 밖으로 떨어뜨리세요!';
+            alkTurn = 1; alkDrag = null; alkCurr = null; alkMoving = false;
+            document.getElementById('gameExtraBar').innerHTML = '';
+            document.getElementById('stageGuideText').textContent = '내 돌을 반대 방향으로 드래그해 날려 상대 돌을 밖으로 떨어뜨리세요!';
             updateAlkStats();
             drawAlkkagi();
         }
-        function updateAlkStats(){
-            document.getElementById('p1Stat').textContent=`남은 알 ${alkStones.filter(s=>s.o===1&&s.alive).length}`;
-            document.getElementById('p2Stat').textContent=`남은 알 ${alkStones.filter(s=>s.o===2&&s.alive).length}`;
-            document.getElementById('turnBannerText').textContent=alkMoving?'💥 충돌 진행 중...':(alkTurn===1?'흑돌 튕기기 차례':'백돌 튕기기 차례');
+        function updateAlkStats() {
+            document.getElementById('p1Stat').textContent = `남은 알 ${alkStones.filter(s => s.o === 1 && s.alive).length}`;
+            document.getElementById('p2Stat').textContent = `남은 알 ${alkStones.filter(s => s.o === 2 && s.alive).length}`;
+            document.getElementById('turnBannerText').textContent = alkMoving ? '💥 충돌 진행 중...' : (alkTurn === 1 ? '흑돌 튕기기 차례' : '백돌 튕기기 차례');
         }
-        const alkCv=document.getElementById('alkkagiStageCanvas');
-        function getPt(e){
-            const rect=alkCv.getBoundingClientRect();
-            const cx=e.touches?e.touches[0].clientX:e.clientX;
-            const cy=e.touches?e.touches[0].clientY:e.clientY;
-            return{x:(cx-rect.left)*(alkCv.width/rect.width),y:(cy-rect.top)*(alkCv.height/rect.height)};
+        const alkCv = document.getElementById('alkkagiStageCanvas');
+        function getPt(e) {
+            const rect = alkCv.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            const cy = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: (cx - rect.left) * (alkCv.width / rect.width), y: (cy - rect.top) * (alkCv.height / rect.height) };
         }
-        alkCv.addEventListener('pointerdown',e=>{
-            if(matchFinished||alkMoving||(activeMode.startsWith('ai-')&&alkTurn===2))return;
-            const pt=getPt(e);
-            const hit=alkStones.find(s=>s.alive&&s.o===alkTurn&&Math.hypot(s.x-pt.x,s.y-pt.y)<=s.r*1.5);
-            if(hit){alkDrag=hit;alkCurr=pt;drawAlkkagi();}
+        alkCv.addEventListener('pointerdown', e => {
+            if (matchFinished || alkMoving || (activeMode !== 'online' && activeMode.startsWith('ai-') && alkTurn === 2) || (activeMode === 'online' && alkTurn !== mySideNum)) return;
+            const pt = getPt(e);
+            const hit = alkStones.find(s => s.alive && s.o === alkTurn && Math.hypot(s.x - pt.x, s.y - pt.y) <= s.r * 1.5);
+            if (hit) { alkDrag = hit; alkCurr = pt; drawAlkkagi(); }
         });
-        window.addEventListener('pointermove',e=>{if(!alkDrag)return;alkCurr=getPt(e);drawAlkkagi();});
-        window.addEventListener('pointerup',()=>{
-            if(!alkDrag||!alkCurr)return;
-            const dx=alkDrag.x-alkCurr.x, dy=alkDrag.y-alkCurr.y, d=Math.hypot(dx,dy);
-            if(d>8){
-                const pwr=Math.min(d,alkCv.width*0.28)/(alkCv.width*0.28);
-                const spd=pwr*(alkCv.width*0.048);
-                const ang=Math.atan2(dy,dx);
-                alkDrag.vx=Math.cos(ang)*spd; alkDrag.vy=Math.sin(ang)*spd;
-                alkMoving=true;
-                logMove(`${alkTurn===1?'●':'○'} 슈팅 ${Math.round(pwr*100)}%`);
+        window.addEventListener('pointermove', e => { if (!alkDrag) return; alkCurr = getPt(e); drawAlkkagi(); });
+        window.addEventListener('pointerup', () => {
+            if (!alkDrag || !alkCurr) return;
+            const dx = alkDrag.x - alkCurr.x, dy = alkDrag.y - alkCurr.y, d = Math.hypot(dx, dy);
+            if (d > 8) {
+                const pwr = Math.min(d, alkCv.width * 0.28) / (alkCv.width * 0.28);
+                const spd = pwr * (alkCv.width * 0.048);
+                const ang = Math.atan2(dy, dx);
+                alkDrag.vx = Math.cos(ang) * spd; alkDrag.vy = Math.sin(ang) * spd;
+                alkMoving = true;
+                logMove(`${alkTurn === 1 ? '●' : '○'} 슈팅 ${Math.round(pwr * 100)}%`);
+                sendRemoteMove({
+                    g: 'alkkagi',
+                    shot: { o: alkTurn, nx: alkDrag.x / alkCv.width, ny: alkDrag.y / alkCv.height, nvx: alkDrag.vx / alkCv.width, nvy: alkDrag.vy / alkCv.height }
+                });
                 stepAlk();
             }
-            alkDrag=null; alkCurr=null; drawAlkkagi();
+            alkDrag = null; alkCurr = null; drawAlkkagi();
         });
-        function stepAlk(){
-            const sz=alkCv.width, m=sz*0.04;
-            let moving=false;
-            for(const s of alkStones){
-                if(!s.alive)continue;
-                s.x+=s.vx; s.y+=s.vy; s.vx*=0.968; s.vy*=0.968;
-                if(Math.hypot(s.vx,s.vy)<0.15){s.vx=0;s.vy=0;}else moving=true;
-                if(s.x<m||s.x>sz-m||s.y<m||s.y>sz-m){s.alive=false;playWoodSound('capture',0.9);}
+        function stepAlk() {
+            const sz = alkCv.width, m = sz * 0.04;
+            let moving = false;
+            for (const s of alkStones) {
+                if (!s.alive) continue;
+                s.x += s.vx; s.y += s.vy; s.vx *= 0.968; s.vy *= 0.968;
+                if (Math.hypot(s.vx, s.vy) < 0.15) { s.vx = 0; s.vy = 0; } else moving = true;
+                if (s.x < m || s.x > sz - m || s.y < m || s.y > sz - m) { s.alive = false; playWoodSound('capture', 0.9); }
             }
-            for(let i=0;i<alkStones.length;i++)for(let j=i+1;j<alkStones.length;j++){
-                const a=alkStones[i],b=alkStones[j];
-                if(!a.alive||!b.alive)continue;
-                const dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),minD=a.r+b.r;
-                if(dist<minD&&dist>0){
-                    const nx=dx/dist,ny=dy/dist,ov=(minD-dist)*0.5;
-                    a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
-                    const vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
-                    if(vn<0){const imp=-(1+0.92)*vn*0.5;a.vx-=imp*nx;a.vy-=imp*ny;b.vx+=imp*nx;b.vy+=imp*ny;playWoodSound('capture',Math.min(1,Math.abs(vn)/9));}
+            for (let i = 0; i < alkStones.length; i++) for (let j = i + 1; j < alkStones.length; j++) {
+                const a = alkStones[i], b = alkStones[j];
+                if (!a.alive || !b.alive) continue;
+                const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = a.r + b.r;
+                if (dist < minD && dist > 0) {
+                    const nx = dx / dist, ny = dy / dist, ov = (minD - dist) * 0.5;
+                    a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+                    const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+                    if (vn < 0) { const imp = -(1 + 0.92) * vn * 0.5; a.vx -= imp * nx; a.vy -= imp * ny; b.vx += imp * nx; b.vy += imp * ny; playWoodSound('capture', Math.min(1, Math.abs(vn) / 9)); }
                 }
             }
             drawAlkkagi(); updateAlkStats();
-            if(moving)alkAnimFrame=requestAnimationFrame(stepAlk);
-            else{
-                alkMoving=false;
-                const c1=alkStones.filter(s=>s.o===1&&s.alive).length;
-                const c2=alkStones.filter(s=>s.o===2&&s.alive).length;
-                if(c1===0||c2===0){finishMatchWithGold(c1>0?1:2,'알까기 승리!','상대 바둑알을 모두 떨어뜨렸습니다.');return;}
-                alkTurn=alkTurn===1?2:1; updateAlkStats();
-                if(!matchFinished&&activeMode.startsWith('ai-')&&alkTurn===2)setTimeout(runAlkAI,450);
+            if (moving) alkAnimFrame = requestAnimationFrame(stepAlk);
+            else {
+                alkMoving = false;
+                const c1 = alkStones.filter(s => s.o === 1 && s.alive).length;
+                const c2 = alkStones.filter(s => s.o === 2 && s.alive).length;
+                if (c1 === 0 || c2 === 0) { finishMatchWithGold(c1 > 0 ? 1 : 2, '알까기 승리!', '상대 바둑알을 모두 떨어뜨렸습니다.'); return; }
+                alkTurn = alkTurn === 1 ? 2 : 1; updateAlkStats();
+                if (!matchFinished && activeMode !== 'online' && activeMode.startsWith('ai-') && alkTurn === 2) setTimeout(runAlkAI, 450);
             }
         }
-        function runAlkAI(){
-            const mine=alkStones.filter(s=>s.o===2&&s.alive), opp=alkStones.filter(s=>s.o===1&&s.alive);
-            if(!mine.length||!opp.length)return;
-            let best=null,md=1e9;
-            for(const m of mine)for(const o of opp){const d=Math.hypot(o.x-m.x,o.y-m.y);if(d<md){md=d;best={m,o};}}
-            if(best){
-                const ang=Math.atan2(best.o.y-best.m.y,best.o.x-best.m.x)+(Math.random()-0.5)*0.15;
-                const spd=alkCv.width*(0.035+Math.random()*0.01);
-                best.m.vx=Math.cos(ang)*spd; best.m.vy=Math.sin(ang)*spd;
-                alkMoving=true; stepAlk();
+        function runAlkAI() {
+            if (matchFinished || activeMode === 'online' || alkTurn !== 2) return;
+            const mine = alkStones.filter(s => s.o === 2 && s.alive), opp = alkStones.filter(s => s.o === 1 && s.alive);
+            if (!mine.length || !opp.length) return;
+            let best = null, md = 1e9;
+            for (const m of mine) for (const o of opp) { const d = Math.hypot(o.x - m.x, o.y - m.y); if (d < md) { md = d; best = { m, o }; } }
+            if (best) {
+                const ang = Math.atan2(best.o.y - best.m.y, best.o.x - best.m.x) + (Math.random() - 0.5) * 0.15;
+                const spd = alkCv.width * (0.035 + Math.random() * 0.01);
+                best.m.vx = Math.cos(ang) * spd; best.m.vy = Math.sin(ang) * spd;
+                alkMoving = true; stepAlk();
             }
         }
-        function drawAlkkagi(){
-            const ctx=alkCv.getContext('2d'), sz=alkCv.width;
-            const st=getComputedStyle(document.body);
-            const b1=st.getPropertyValue('--board-1').trim(), b3=st.getPropertyValue('--board-3').trim(), gl=st.getPropertyValue('--grid-line').trim();
-            const sb1=st.getPropertyValue('--stone-b-1').trim(), sb2=st.getPropertyValue('--stone-b-2').trim();
-            const sw1=st.getPropertyValue('--stone-w-1').trim(), sw2=st.getPropertyValue('--stone-w-2').trim();
-            const gr=ctx.createLinearGradient(0,0,sz,sz); gr.addColorStop(0,b1); gr.addColorStop(1,b3);
-            ctx.fillStyle=gr; ctx.fillRect(0,0,sz,sz);
-            const pad=sz*0.06, step=(sz-pad*2)/8;
-            ctx.strokeStyle=gl; ctx.lineWidth=1;
-            for(let i=0;i<=8;i++){ctx.beginPath();ctx.moveTo(pad+i*step,pad);ctx.lineTo(pad+i*step,sz-pad);ctx.stroke();ctx.beginPath();ctx.moveTo(pad,pad+i*step);ctx.lineTo(sz-pad,pad+i*step);ctx.stroke();}
-            if(alkDrag&&alkCurr){
-                const dx=alkDrag.x-alkCurr.x, dy=alkDrag.y-alkCurr.y;
-                ctx.save(); ctx.beginPath(); ctx.setLineDash([6,6]);
-                ctx.moveTo(alkDrag.x,alkDrag.y); ctx.lineTo(alkDrag.x+dx*1.5,alkDrag.y+dy*1.5);
-                ctx.strokeStyle='#10b981'; ctx.lineWidth=3; ctx.stroke(); ctx.restore();
+        function drawAlkkagi() {
+            const ctx = alkCv.getContext('2d'), sz = alkCv.width;
+            const st = getComputedStyle(document.body);
+            const b1 = st.getPropertyValue('--board-1').trim(), b3 = st.getPropertyValue('--board-3').trim(), gl = st.getPropertyValue('--grid-line').trim();
+            const sb1 = st.getPropertyValue('--stone-b-1').trim(), sb2 = st.getPropertyValue('--stone-b-2').trim();
+            const sw1 = st.getPropertyValue('--stone-w-1').trim(), sw2 = st.getPropertyValue('--stone-w-2').trim();
+            const gr = ctx.createLinearGradient(0, 0, sz, sz); gr.addColorStop(0, b1); gr.addColorStop(1, b3);
+            ctx.fillStyle = gr; ctx.fillRect(0, 0, sz, sz);
+            const pad = sz * 0.06, step = (sz - pad * 2) / 8;
+            ctx.strokeStyle = gl; ctx.lineWidth = 1;
+            for (let i = 0; i <= 8; i++) { ctx.beginPath(); ctx.moveTo(pad + i * step, pad); ctx.lineTo(pad + i * step, sz - pad); ctx.stroke(); ctx.beginPath(); ctx.moveTo(pad, pad + i * step); ctx.lineTo(sz - pad, pad + i * step); ctx.stroke(); }
+            if (alkDrag && alkCurr) {
+                const dx = alkDrag.x - alkCurr.x, dy = alkDrag.y - alkCurr.y;
+                ctx.save(); ctx.beginPath(); ctx.setLineDash([6, 6]);
+                ctx.moveTo(alkDrag.x, alkDrag.y); ctx.lineTo(alkDrag.x + dx * 1.5, alkDrag.y + dy * 1.5);
+                ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
             }
-            for(const s of alkStones){
-                if(!s.alive)continue;
-                const sg=ctx.createRadialGradient(s.x-s.r*0.3,s.y-s.r*0.3,s.r*0.1,s.x,s.y,s.r);
-                if(s.o===1){sg.addColorStop(0,sb1);sg.addColorStop(1,sb2);}else{sg.addColorStop(0,sw1);sg.addColorStop(1,sw2);}
-                ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+            for (const s of alkStones) {
+                if (!s.alive) continue;
+                const sg = ctx.createRadialGradient(s.x - s.r * 0.3, s.y - s.r * 0.3, s.r * 0.1, s.x, s.y, s.r);
+                if (s.o === 1) { sg.addColorStop(0, sb1); sg.addColorStop(1, sb2); } else { sg.addColorStop(0, sw1); sg.addColorStop(1, sw2); }
+                ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
             }
         }
 
-        // --- 11. 무르기 / 기권 & 앱 부팅 ---
-        document.getElementById('gameUndoBtn').addEventListener('click',()=>{
-            if(matchFinished||activeMode==='online'||activeGame==='alkkagi')return;
-            if(activeGame==='shogi'&&sHist.length){const x=sHist.pop();sBoard=x.b;sHands=x.h;sTurn=x.t;sLast=x.l;renderShogi();}
-            else if((activeGame==='go9'||activeGame==='go13')&&gHist.length){const x=gHist.pop();gBoard=x.b;gTurn=x.t;gCap=x.cap;gKo=x.ko;gLast=x.l;renderGo();}
-            else if(activeGame==='gomoku'&&mHist.length){const x=mHist.pop();mBoard=x.b;mTurn=x.t;mLast=x.l;renderGomoku();}
-            else if(activeGame==='chess'&&cHist.length){const x=cHist.pop();cBoard=x.b;cTurn=x.t;cLast=x.l;renderChess();}
-            if(moveHistoryLog.length){moveHistoryLog.pop();refreshMoveLog();}
+        document.getElementById('gameUndoBtn').addEventListener('click', () => {
+            if (matchFinished || activeMode === 'online' || activeGame === 'alkkagi') return;
+            if (activeGame === 'shogi' && sHist.length) { const x = sHist.pop(); sBoard = x.b; sHands = x.h; sTurn = x.t; sLast = x.l; renderShogi(); }
+            else if ((activeGame === 'go9' || activeGame === 'go13') && gHist.length) { const x = gHist.pop(); gBoard = x.b; gTurn = x.t; gCap = x.cap; gKo = x.ko; gLast = x.l; renderGo(); }
+            else if (activeGame === 'gomoku' && mHist.length) { const x = mHist.pop(); mBoard = x.b; mTurn = x.t; mLast = x.l; renderGomoku(); }
+            else if (activeGame === 'chess' && cHist.length) { const x = cHist.pop(); cBoard = x.b; cTurn = x.t; cLast = x.l; renderChess(); }
+            if (moveHistoryLog.length) { moveHistoryLog.pop(); refreshMoveLog(); }
         });
 
-        document.getElementById('gameResignBtn').addEventListener('click',()=>{
-            if(!matchFinished)finishMatchWithGold(2,'기권패','기권을 선언하여 대국이 종료되었습니다.');
+        document.getElementById('gameResignBtn').addEventListener('click', () => {
+            if (!matchFinished) finishMatchWithGold(2, '기권패', '기권을 선언하여 대국이 종료되었습니다.');
         });
 
-        document.getElementById('brandHomeBtn').addEventListener('click',()=>switchView('lobby'));
+        document.getElementById('brandHomeBtn').addEventListener('click', () => switchView('lobby'));
 
-        window.onload=()=>{
+        window.onload = () => {
             const savedNick = localStorage.getItem('boardgamez_active_nick');
             const db = loadAccountsDB();
             if (savedNick && db[savedNick.toLowerCase()]) {
@@ -3378,6 +3418,7 @@ function doPost(e) {
             } else {
                 currentUser = createDefaultUserRecord('게스트_' + Math.floor(100 + Math.random() * 899), '');
             }
+            hydrateUserCustomAvatar(currentUser);
             applyThemeClass(currentUser.equippedTheme);
             updateAllProfileAndHeaderUI();
             startCrossDevicePolling();
