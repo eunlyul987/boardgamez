@@ -3126,12 +3126,19 @@ function doPost(e) {
             if (matchFinished || mBoard[r][c] !== 0) return;
             if (!rem && !fromAI && ((activeMode !== 'online' && activeMode.startsWith('ai-') && mTurn === 2) || (activeMode === 'online' && mTurn !== mySideNum))) return;
             mHist.push({ b: mBoard.map(x => [...x]), t: mTurn, l: mLast });
-            mBoard[r][c] = mTurn; mLast = { r, c };
-            logMove(`${mTurn === 1 ? '●' : '○'}(${String.fromCharCode(65 + c)}${15 - r})`);
-            if (!rem) sendRemoteMove({ g: 'gomoku', r, c });
+            const placedColor = mTurn;
+            mBoard[r][c] = placedColor; mLast = { r, c };
+            logMove(`${placedColor === 1 ? '●' : '○'}(${String.fromCharCode(65 + c)}${15 - r})`);
+            if (!rem) sendRemoteMove({ g: 'gomoku', r, c, col: placedColor });
             playWoodSound('move');
-            if (mHasFive(mBoard, r, c, mTurn)) { renderGomoku(); finishMatchWithGold(mTurn, mTurn === 1 ? '오목 승리!' : '오목 패배', '5목을 완성했습니다!'); return; }
-            mTurn = mTurn === 1 ? 2 : 1; renderGomoku();
+            if (mHasFive(mBoard, r, c, placedColor)) {
+                mTurn = placedColor;
+                renderGomoku();
+                finishMatchWithGold(placedColor, placedColor === 1 ? '오목 승리!' : '오목 패배', '5목을 완성했습니다!');
+                return;
+            }
+            mTurn = placedColor === 1 ? 2 : 1;
+            renderGomoku();
             if (!matchFinished && activeMode !== 'online' && activeMode.startsWith('ai-') && mTurn === 2) setTimeout(runGomokuAI, 220);
         }
 
@@ -3162,13 +3169,26 @@ function doPost(e) {
             el.style.gridTemplateColumns = 'repeat(15,minmax(0,1fr))';
             el.style.gridTemplateRows = 'repeat(15,minmax(0,1fr))';
             el.innerHTML = '';
-            document.getElementById('turnBannerText').textContent = mTurn === 1 ? '흑돌 차례' : '백돌 차례';
+            document.getElementById('turnBannerText').textContent = mTurn === 1 ? '● 흑돌 차례' : '○ 백돌 차례';
+            document.getElementById('turnSubText').textContent = activeMode === 'online'
+                ? (mTurn === mySideNum ? `내 차례입니다 (${mySideNum === 1 ? '● 흑돌' : '○ 백돌'})` : '상대방 착수 대기 중...')
+                : '원하는 교차점을 클릭해 돌을 놓으세요';
             for (let r = 0; r < 15; r++) for (let c = 0; c < 15; c++) {
                 const cell = document.createElement('div');
                 cell.className = 'relative flex items-center justify-center cursor-pointer';
                 cell.innerHTML = `<div class="absolute inset-x-0 top-1/2 h-[1px] board-cell-border border-t ${c === 0 ? 'left-1/2' : ''} ${c === 14 ? 'right-1/2' : ''}"></div><div class="absolute inset-y-0 left-1/2 w-[1px] board-cell-border border-l ${r === 0 ? 'top-1/2' : ''} ${r === 14 ? 'bottom-1/2' : ''}"></div>`;
-                const v = mBoard[r][c];
-                if (v) { const last = mLast && mLast.r === r && mLast.c === c; cell.insertAdjacentHTML('beforeend', `<div class="w-[86%] h-[86%] rounded-full z-10 flex items-center justify-center ${v === 1 ? 'go-stone-black' : 'go-stone-white'}">${last ? `<span class="w-1.5 h-1.5 rounded-full ${v === 1 ? 'bg-amber-400' : 'bg-rose-500'}"></span>` : ''}</div>`); }
+                const v = Number(mBoard[r][c] || 0);
+                if (v === 1 || v === 2) {
+                    const last = mLast && mLast.r === r && mLast.c === c;
+                    const stone = document.createElement('div');
+                    stone.className = `w-[84%] h-[84%] rounded-full z-20 flex items-center justify-center pointer-events-none ${v === 1 ? 'go-stone-black' : 'go-stone-white border border-stone-400/70'}`;
+                    if (last) {
+                        const dot = document.createElement('span');
+                        dot.className = `w-2 h-2 rounded-full ${v === 1 ? 'bg-amber-400' : 'bg-rose-500'}`;
+                        stone.appendChild(dot);
+                    }
+                    cell.appendChild(stone);
+                }
                 cell.onclick = () => doGomokuMove(r, c, false);
                 el.appendChild(cell);
             }
