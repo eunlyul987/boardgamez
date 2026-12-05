@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>보드게임즈 (BOARDGAMEZ)</title>
+    <title>보드게임즈 (BOARDGAMEZ) - 통합 보드게임 플랫폼</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
     <style>
@@ -306,7 +306,7 @@
         // 예: const APPSHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfy.../exec";
         // 비워두면 브라우저 로컬/탭 동기화 DB로 동작하며, 개발자 탭에서 코드를 복사할 수 있습니다.
         // =========================================================================
-        const APPSHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxUCJ96m4YLliaq1vGnNh_3FIUbByVe1Q9zHTfgJTUNKYsYVVHqVq-6HVcZkBhKabqn/exec";
+        const APPSHEET_WEBHOOK_URL = "";
     </script>
 
     <!-- ===================================================================== -->
@@ -1047,10 +1047,95 @@ function getOrCreateSheet(name, headers) {
   return sheet;
 }
 
-function doGet(e) {
+function jsonResponse(obj) {
   return ContentService
-    .createTextOutput(JSON.stringify({ ok: true, service: "BOARDGAMEZ_APPSHEET_BRIDGE", timestamp: new Date().toISOString() }))
+    .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function saveRoomToSheet_(room) {
+  if (!room || !room.code) return;
+  const roomsSheet = getOrCreateSheet("Rooms", ["Code", "UpdatedAt", "RoomJson", "Deleted"]);
+  const code = String(room.code).trim().toUpperCase();
+  const rows = roomsSheet.getDataRange().getValues();
+  let foundRow = -1;
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim().toUpperCase() === code) {
+      foundRow = i + 1;
+      break;
+    }
+  }
+  const rowVal = [code, new Date().toISOString(), JSON.stringify(room), room.deleted ? "1" : "0"];
+  if (foundRow > 0) roomsSheet.getRange(foundRow, 1, 1, rowVal.length).setValues([rowVal]);
+  else roomsSheet.appendRow(rowVal);
+}
+
+function getActiveRoomsFromSheet_() {
+  const roomsSheet = getOrCreateSheet("Rooms", ["Code", "UpdatedAt", "RoomJson", "Deleted"]);
+  const rows = roomsSheet.getDataRange().getValues();
+  const map = {};
+  for (let i = 1; i < rows.length; i++) {
+    const code = String(rows[i][0] || "").trim().toUpperCase();
+    const deleted = String(rows[i][3] || "0") === "1";
+    if (!code) continue;
+    if (deleted) {
+      delete map[code];
+      continue;
+    }
+    try {
+      const r = JSON.parse(rows[i][2] || "{}");
+      if (r && r.code) map[code] = r;
+    } catch (err) {}
+  }
+  return map;
+}
+
+function appendRoomMoveToSheet_(code, sender, seq, payload) {
+  const movesSheet = getOrCreateSheet("RoomMoves", ["Code", "Seq", "Sender", "CreatedAt", "PayloadJson"]);
+  movesSheet.appendRow([
+    String(code || "").trim().toUpperCase(),
+    Number(seq || 0),
+    String(sender || ""),
+    new Date().toISOString(),
+    JSON.stringify(payload || {})
+  ]);
+}
+
+function getRoomMovesFromSheet_(code, afterSeq) {
+  const movesSheet = getOrCreateSheet("RoomMoves", ["Code", "Seq", "Sender", "CreatedAt", "PayloadJson"]);
+  const rows = movesSheet.getDataRange().getValues();
+  const targetCode = String(code || "").trim().toUpperCase();
+  const minSeq = Number(afterSeq || 0);
+  const out = [];
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0] || "").trim().toUpperCase() === targetCode) {
+      const seq = Number(rows[i][1] || 0);
+      if (seq > minSeq) {
+        try {
+          out.push({
+            code: targetCode,
+            seq: seq,
+            sender: String(rows[i][2] || ""),
+            payload: JSON.parse(rows[i][4] || "{}")
+          });
+        } catch (err) {}
+      }
+    }
+  }
+  return out;
+}
+
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : "";
+  if (action === "getRooms") {
+    return jsonResponse({ ok: true, rooms: getActiveRoomsFromSheet_() });
+  }
+  if (action === "getRoomMoves") {
+    const code = (e && e.parameter && e.parameter.code) ? String(e.parameter.code) : "";
+    const afterSeq = (e && e.parameter && e.parameter.afterSeq) ? Number(e.parameter.afterSeq) : 0;
+    return jsonResponse({ ok: true, moves: getRoomMovesFromSheet_(code, afterSeq) });
+  }
+  return jsonResponse({ ok: true, service: "BOARDGAMEZ_APPSHEET_BRIDGE", timestamp: new Date().toISOString() });
 }
 
 function doPost(e) {
@@ -1059,6 +1144,19 @@ function doPost(e) {
     const payload = JSON.parse(raw);
     const action = payload.action || "SYNC";
     const now = new Date().toISOString();
+
+    if (action === "SAVE_ROOM" && payload.data && payload.data.room) {
+      saveRoomToSheet_(payload.data.room);
+      return jsonResponse({ ok: true, action: action, savedAt: now });
+    }
+    if (action === "DELETE_ROOM" && payload.data && payload.data.code) {
+      saveRoomToSheet_({ code: payload.data.code, deleted: true });
+      return jsonResponse({ ok: true, action: action, savedAt: now });
+    }
+    if (action === "PUSH_ROOM_MOVE" && payload.data && payload.data.code) {
+      appendRoomMoveToSheet_(payload.data.code, payload.data.sender, payload.data.seq, payload.data.payload);
+      return jsonResponse({ ok: true, action: action, savedAt: now });
+    }
 
     const usersSheet = getOrCreateSheet("Users", ["UpdatedAt", "Nickname", "PasswordHash", "Gold", "Wins", "Losses", "EquippedTheme", "ProfileJson"]);
     const logsSheet = getOrCreateSheet("ActivityLogs", ["Timestamp", "Action", "Nickname", "DetailJson"]);
@@ -1848,6 +1946,97 @@ function doPost(e) {
             channel.postMessage({ type: 'ROOMS_SYNC' });
         }
 
+        let remoteMoveSeq = 0;
+        let seenRemoteMoveSeqs = new Set();
+        let crossDevicePollTimer = null;
+
+        function hasRemoteSheetSync() {
+            return Boolean(APPSHEET_WEBHOOK_URL && APPSHEET_WEBHOOK_URL.trim() !== '');
+        }
+
+        async function syncRoomStateToSheet(room) {
+            if (!room || !hasRemoteSheetSync()) return;
+            await pushToAppSheet('SAVE_ROOM', { room });
+        }
+
+        async function deleteRoomFromSheet(code) {
+            if (!code || !hasRemoteSheetSync()) return;
+            await pushToAppSheet('DELETE_ROOM', { code });
+        }
+
+        async function fetchRemoteRoomsFromSheet() {
+            if (!hasRemoteSheetSync()) return;
+            try {
+                const sep = APPSHEET_WEBHOOK_URL.includes('?') ? '&' : '?';
+                const res = await fetch(`${APPSHEET_WEBHOOK_URL.trim()}${sep}action=getRooms&_t=${Date.now()}`, { cache: 'no-store' });
+                const data = await res.json();
+                if (data && data.ok && data.rooms && typeof data.rooms === 'object') {
+                    const localMap = loadRoomsMap();
+                    const merged = {};
+                    Object.keys(data.rooms).forEach(k => {
+                        const r = data.rooms[k];
+                        if (r && r.code && !r.deleted) merged[r.code.toUpperCase()] = r;
+                    });
+                    Object.keys(localMap).forEach(k => {
+                        if (!merged[k] && localMap[k] && !localMap[k]._syncedDeleted) {
+                            merged[k] = localMap[k];
+                        }
+                    });
+                    localStorage.setItem('boardgamez_rooms_v1', JSON.stringify(merged));
+                    renderLobbyRooms();
+
+                    if (activeRoom && merged[activeRoom.code]) {
+                        const fresh = merged[activeRoom.code];
+                        const changed = JSON.stringify(fresh) !== JSON.stringify(activeRoom);
+                        activeRoom = fresh;
+                        if (activeRoom.started && !document.getElementById('waitingView').classList.contains('hidden')) {
+                            startGame(activeRoom.gameKey, 'online', myRoomSide === 'host' ? 1 : 2);
+                        } else if (changed && !document.getElementById('waitingView').classList.contains('hidden')) {
+                            renderWaitingRoom();
+                        }
+                    } else if (activeRoom && !merged[activeRoom.code] && !document.getElementById('waitingView').classList.contains('hidden')) {
+                        activeRoom = null;
+                        myRoomSide = null;
+                        switchView('lobby');
+                        showToast('방장이 방을 삭제하여 로비로 이동했습니다.', 'info');
+                    }
+                }
+            } catch (err) {}
+        }
+
+        async function fetchRemoteRoomMovesFromSheet() {
+            if (!hasRemoteSheetSync() || !activeRoom || activeMode !== 'online') return;
+            try {
+                const sep = APPSHEET_WEBHOOK_URL.includes('?') ? '&' : '?';
+                const res = await fetch(`${APPSHEET_WEBHOOK_URL.trim()}${sep}action=getRoomMoves&code=${encodeURIComponent(activeRoom.code)}&afterSeq=${remoteMoveSeq}&_t=${Date.now()}`, { cache: 'no-store' });
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.moves)) {
+                    data.moves.sort((a, b) => Number(a.seq) - Number(b.seq));
+                    for (const item of data.moves) {
+                        const seqNum = Number(item.seq || 0);
+                        if (seqNum > remoteMoveSeq) remoteMoveSeq = seqNum;
+                        if (seenRemoteMoveSeqs.has(seqNum)) continue;
+                        seenRemoteMoveSeqs.add(seqNum);
+                        if (item.sender !== CLIENT_UID && item.payload) {
+                            applyRemoteMove(item.payload);
+                        }
+                    }
+                }
+            } catch (err) {}
+        }
+
+        function startCrossDevicePolling() {
+            if (crossDevicePollTimer) clearInterval(crossDevicePollTimer);
+            crossDevicePollTimer = setInterval(() => {
+                if (!hasRemoteSheetSync()) return;
+                if (!document.getElementById('lobbyView').classList.contains('hidden') || !document.getElementById('waitingView').classList.contains('hidden')) {
+                    fetchRemoteRoomsFromSheet();
+                } else if (!document.getElementById('gameView').classList.contains('hidden') && activeMode === 'online') {
+                    fetchRemoteRoomMovesFromSheet();
+                }
+            }, 1500);
+        }
+
         let activeRoom = null, myRoomSide = null;
         function createRoom(gameKey, gameLabel) {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1856,28 +2045,39 @@ function doPost(e) {
             const room = {
                 code, gameKey, gameLabel,
                 hostNick: currentUser.nickname,
-                guestNick: null, guestReady: false, started: false
+                guestNick: null, guestReady: false, started: false,
+                updatedAt: Date.now()
             };
             const map = loadRoomsMap();
             map[code] = room;
             saveRoomsMap(map);
+            syncRoomStateToSheet(room);
             activeRoom = room; myRoomSide = 'host';
+            remoteMoveSeq = 0;
+            seenRemoteMoveSeqs = new Set();
             renderWaitingRoom();
             switchView('waiting');
             showToast(`방 코드 [${code}] 생성 완료!`, 'success');
         }
 
-        function joinRoomCode(rawCode) {
+        async function joinRoomCode(rawCode) {
             const code = (rawCode || '').trim().toUpperCase();
             if (code.length !== 6) { showToast('6자리 방 코드를 입력하세요.', 'warn'); return; }
+            if (hasRemoteSheetSync()) {
+                await fetchRemoteRoomsFromSheet();
+            }
             const map = loadRoomsMap();
             const r = map[code];
             if (!r || r.started) { showToast('존재하지 않거나 이미 시작된 방입니다.', 'error'); return; }
             r.guestNick = currentUser.nickname;
             r.guestReady = false;
+            r.updatedAt = Date.now();
             map[code] = r;
             saveRoomsMap(map);
+            syncRoomStateToSheet(r);
             activeRoom = r; myRoomSide = 'guest';
+            remoteMoveSeq = 0;
+            seenRemoteMoveSeqs = new Set();
             renderWaitingRoom();
             switchView('waiting');
         }
@@ -1924,16 +2124,20 @@ function doPost(e) {
             if (!activeRoom) return;
             const map = loadRoomsMap();
             activeRoom.guestReady = !activeRoom.guestReady;
+            activeRoom.updatedAt = Date.now();
             map[activeRoom.code] = activeRoom;
             saveRoomsMap(map);
+            syncRoomStateToSheet(activeRoom);
             renderWaitingRoom();
         });
         document.getElementById('hostStartRoomBtn').addEventListener('click', () => {
             if (!activeRoom || !activeRoom.guestReady) return;
             const map = loadRoomsMap();
             activeRoom.started = true;
+            activeRoom.updatedAt = Date.now();
             map[activeRoom.code] = activeRoom;
             saveRoomsMap(map);
+            syncRoomStateToSheet(activeRoom);
             startGame(activeRoom.gameKey, 'online', 1);
         });
         document.getElementById('exitWaitBtn').addEventListener('click', () => {
@@ -1945,6 +2149,7 @@ function doPost(e) {
             const map = loadRoomsMap();
             delete map[code];
             saveRoomsMap(map);
+            deleteRoomFromSheet(code);
             activeRoom = null;
             myRoomSide = null;
             switchView('lobby');
@@ -1958,6 +2163,7 @@ function doPost(e) {
                 delete map[code];
                 saveRoomsMap(map);
             }
+            deleteRoomFromSheet(code);
             if (activeRoom && activeRoom.code === code) {
                 activeRoom = null;
                 myRoomSide = null;
@@ -1968,13 +2174,14 @@ function doPost(e) {
 
         function renderLobbyRooms() {
             const box = document.getElementById('lobbyRoomsList');
-            const rooms = Object.values(loadRoomsMap()).filter(r => !r.started);
+            const rooms = Object.values(loadRoomsMap()).filter(r => r && !r.started && !r.deleted);
             if (!rooms.length) {
-                box.innerHTML = '<div class="text-stone-400 py-4 text-center">대기 중인 방이 없습니다.</div>';
+                box.innerHTML = '<div class="text-stone-400 py-4 text-center">현재 대기 중인 방이 없습니다.</div>';
                 return;
             }
+            const myNick = currentUser ? currentUser.nickname : '';
             box.innerHTML = rooms.map(r => {
-                const canDelete = currentUser && r.hostNick === currentUser.nickname;
+                const canDelete = myNick && r.hostNick === myNick;
                 return `
                     <div class="p-2 rounded-xl bg-stone-800/70 flex items-center justify-between gap-2">
                         <div class="truncate">
@@ -2166,240 +2373,14 @@ function doPost(e) {
         function sendRemoteMove(payload) {
             if (activeMode === 'online' && activeRoom) {
                 channel.postMessage({ type: 'REMOTE_MOVE', code: activeRoom.code, sender: CLIENT_UID, payload });
-            }
-        }
-
-        function applyRemoteMove(p) {
-            if (p.g === 'shogi') doShogiMove(p.move, p.prom, true);
-            else if (p.g === 'go') { if (p.pass) doGoPass(true); else doGoMove(p.r, p.c, true); }
-            else if (p.g === 'gomoku') doGomokuMove(p.r, p.c, true);
-            else if (p.g === 'chess') doChessMove(p.move, p.prom, true);
-        }
-
-        function logMove(txt) {
-            moveHistoryLog.push(txt);
-            refreshMoveLog();
-        }
-        function refreshMoveLog() {
-            document.getElementById('stageMoveCount').textContent = `${moveHistoryLog.length}수`;
-            document.getElementById('stageMoveLog').innerHTML = moveHistoryLog.map((m, i) => `<div class="px-2 py-0.5 rounded bg-stone-800/60">${i+1}. ${m}</div>`).join('');
-        }
-        function renderCurrentBoard() {
-            if (activeGame === 'shogi') renderShogi();
-            else if (activeGame === 'go9' || activeGame === 'go13') renderGo();
-            else if (activeGame === 'gomoku') renderGomoku();
-            else if (activeGame === 'chess') renderChess();
-        }
-
-        // --- 10-A. 쇼기 (9x9) ---
-        const S_INFO = {
-            K:{k:'王',gk:'玉',ko:'왕'}, R:{k:'飛',ko:'비',p:'+R'}, B:{k:'角',ko:'각',p:'+B'},
-            G:{k:'金',ko:'금'}, S:{k:'銀',ko:'은',p:'+S'}, N:{k:'桂',ko:'계',p:'+N'},
-            L:{k:'香',ko:'향',p:'+L'}, P:{k:'歩',ko:'보',p:'+P'},
-            '+R':{k:'龍',ko:'용',b:'R',pr:1}, '+B':{k:'馬',ko:'마',b:'B',pr:1},
-            '+S':{k:'全',ko:'성은',b:'S',pr:1}, '+N':{k:'圭',ko:'성계',b:'N',pr:1},
-            '+L':{k:'杏',ko:'성향',b:'L',pr:1}, '+P':{k:'と',ko:'토금',b:'P',pr:1}
-        };
-        let sBoard, sHands, sTurn, sSel, sHandSel, sLegal, sLast, sPromoPend, sKoLabel = true, sHist = [];
-
-        function initShogi() {
-            sBoard = Array.from({length:9},()=>Array(9).fill(null));
-            sHands = {1:{R:0,B:0,G:0,S:0,N:0,L:0,P:0}, 2:{R:0,B:0,G:0,S:0,N:0,L:0,P:0}};
-            const back = ['L','N','S','G','K','G','S','N','L'];
-            for (let c=0;c<9;c++){
-                sBoard[0][c]={t:back[c],o:2}; sBoard[2][c]={t:'P',o:2};
-                sBoard[8][c]={t:back[c],o:1}; sBoard[6][c]={t:'P',o:1};
-            }
-            sBoard[1][1]={t:'R',o:2}; sBoard[1][7]={t:'B',o:2};
-            sBoard[7][7]={t:'R',o:1}; sBoard[7][1]={t:'B',o:1};
-            sTurn=1; sSel=null; sHandSel=null; sLegal=[]; sLast=null; sHist=[];
-            document.getElementById('p1Label').textContent = '선공 (흑)';
-            document.getElementById('p2Label').textContent = activeMode==='local'?'후공 (백)':'후공 (백 · AI)';
-            document.getElementById('gameExtraBar').innerHTML = `<button onclick="sKoLabel=!sKoLabel;renderShogi();" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">한글 보조표기 전환</button>`;
-            document.getElementById('stageGuideText').textContent = '잡은 말을 빈칸에 다시 내려놓거나 상대 진영에서 승격할 수 있습니다.';
-            renderShogi();
-        }
-
-        function sPseudo(b, r, c) {
-            const p = b[r][c]; if (!p) return [];
-            const d = p.o===1?-1:1, out=[];
-            const st=(dr,dc)=>{const nr=r+dr,nc=c+dc;if(nr>=0&&nr<9&&nc>=0&&nc<9&&(!b[nr][nc]||b[nr][nc].o!==p.o))out.push({toR:nr,toC:nc});};
-            const sl=(dr,dc)=>{let nr=r+dr,nc=c+dc;while(nr>=0&&nr<9&&nc>=0&&nc<9){if(!b[nr][nc])out.push({toR:nr,toC:nc});else{if(b[nr][nc].o!==p.o)out.push({toR:nr,toC:nc});break;}nr+=dr;nc+=dc;}};
-            const g=()=>{st(d,-1);st(d,0);st(d,1);st(0,-1);st(0,1);st(-d,0);};
-            if(p.t==='K'){for(let a=-1;a<=1;a++)for(let b1=-1;b1<=1;b1++)if(a||b1)st(a,b1);}
-            else if(p.t==='R'){sl(-1,0);sl(1,0);sl(0,-1);sl(0,1);}
-            else if(p.t==='+R'){sl(-1,0);sl(1,0);sl(0,-1);sl(0,1);st(-1,-1);st(-1,1);st(1,-1);st(1,1);}
-            else if(p.t==='B'){sl(-1,-1);sl(-1,1);sl(1,-1);sl(1,1);}
-            else if(p.t==='+B'){sl(-1,-1);sl(-1,1);sl(1,-1);sl(1,1);st(-1,0);st(1,0);st(0,-1);st(0,1);}
-            else if(['G','+S','+N','+L','+P'].includes(p.t))g();
-            else if(p.t==='S'){st(d,-1);st(d,0);st(d,1);st(-d,-1);st(-d,1);}
-            else if(p.t==='N'){st(d*2,-1);st(d*2,1);}
-            else if(p.t==='L')sl(d,0);
-            else if(p.t==='P')st(d,0);
-            return out;
-        }
-
-        function sInCheck(b, o) {
-            let kr=-1,kc=-1;
-            for(let r=0;r<9;r++)for(let c=0;c<9;c++)if(b[r][c]?.o===o&&b[r][c]?.t==='K'){kr=r;kc=c;}
-            if(kr===-1)return true;
-            const opp=o===1?2:1;
-            for(let r=0;r<9;r++)for(let c=0;c<9;c++)if(b[r][c]?.o===opp&&sPseudo(b,r,c).some(m=>m.toR===kr&&m.toC===kc))return true;
-            return false;
-        }
-
-        function sMovesFrom(b, r, c) {
-            const p = b[r][c]; if (!p) return [];
-            const info = S_INFO[p.t];
-            return sPseudo(b,r,c).filter(m=>{
-                const nb=b.map(x=>x.map(y=>y?{...y}:null)); nb[m.toR][m.toC]={...p}; nb[r][c]=null;
-                return !sInCheck(nb,p.o);
-            }).map(m=>{
-                const z = p.o===1?(r<=2||m.toR<=2):(r>=6||m.toR>=6);
-                const canP = Boolean(info.p && z);
-                const mustP = canP && ((p.o===1&&((['P','L'].includes(p.t)&&m.toR===0)||(p.t==='N'&&m.toR<=1)))||(p.o===2&&((['P','L'].includes(p.t)&&m.toR===8)||(p.t==='N'&&m.toR>=7))));
-                return {fromR:r,fromC:c,toR:m.toR,toC:m.toC,canP,mustP,drop:false};
-            });
-        }
-
-        function sDrops(b, o, t) {
-            const out=[];
-            for(let r=0;r<9;r++){
-                if(o===1&&((['P','L'].includes(t)&&r===0)||(t==='N'&&r<=1)))continue;
-                if(o===2&&((['P','L'].includes(t)&&r===8)||(t==='N'&&r>=7)))continue;
-                for(let c=0;c<9;c++){
-                    if(b[r][c])continue;
-                    if(t==='P'){let dup=false;for(let rr=0;rr<9;rr++)if(b[rr][c]?.o===o&&b[rr][c]?.t==='P')dup=true;if(dup)continue;}
-                    const nb=b.map(x=>x.map(y=>y?{...y}:null)); nb[r][c]={t,o};
-                    if(!sInCheck(nb,o))out.push({toR:r,toC:c,drop:true,t});
-                }
-            }
-            return out;
-        }
-
-        function doShogiMove(m, prom=false, rem=false) {
-            sHist.push({b:sBoard.map(x=>x.map(y=>y?{...y}:null)),h:{1:{...sHands[1]},2:{...sHands[2]}},t:sTurn,l:sLast});
-            let cap=false;
-            if(m.drop){
-                sHands[sTurn][m.t]--; sBoard[m.toR][m.toC]={t:m.t,o:sTurn}; sLast={toR:m.toR,toC:m.toC};
-                logMove(`${sTurn===1?'▲':'△'}${9-m.toC}${m.toR+1}${S_INFO[m.t].k}打`);
-            } else {
-                const p=sBoard[m.fromR][m.fromC], target=sBoard[m.toR][m.toC];
-                if(target){cap=true; sHands[sTurn][S_INFO[target.t].b||target.t]++;}
-                const nt=(m.canP&&(m.mustP||prom))?S_INFO[p.t].p:p.t;
-                sBoard[m.toR][m.toC]={t:nt,o:sTurn}; sBoard[m.fromR][m.fromC]=null;
-                sLast={fromR:m.fromR,fromC:m.fromC,toR:m.toR,toC:m.toC};
-                logMove(`${sTurn===1?'▲':'△'}${9-m.toC}${m.toR+1}${S_INFO[nt].k}`);
-            }
-            if(!rem)sendRemoteMove({g:'shogi',move:m,prom});
-            sSel=null; sHandSel=null; sLegal=[];
-            const prev=sTurn; sTurn=sTurn===1?2:1;
-            playWoodSound(cap?'capture':'move');
-            renderShogi();
-
-            let any=false;
-            for(let r=0;r<9;r++)for(let c=0;c<9;c++)if(sBoard[r][c]?.o===sTurn&&sMovesFrom(sBoard,r,c).length>0)any=true;
-            if(!any)for(const t of ['R','B','G','S','N','L','P'])if(sHands[sTurn][t]>0&&sDrops(sBoard,sTurn,t).length>0)any=true;
-            if(!any){finishMatchWithGold(prev,'외통수 승리!','상대 왕이 더 이상 움직일 수 없습니다.');return;}
-            if(!matchFinished&&activeMode.startsWith('ai-')&&sTurn===2)setTimeout(runShogiAI,280);
-        }
-
-        function renderShogi() {
-            const el = document.getElementById('gridStage');
-            el.className = 'board-surface-themed w-full h-full grid border-2 relative';
-            el.style.gridTemplateColumns = 'repeat(9, minmax(0, 1fr))';
-            el.style.gridTemplateRows = 'repeat(9, minmax(0, 1fr))';
-            el.innerHTML = '';
-
-            document.getElementById('turnBannerText').textContent = sTurn === 1 ? '▲ 선공 (흑) 차례' : '△ 후공 (백) 차례';
-            document.getElementById('turnSubText').textContent = sHandSel ? `[${S_INFO[sHandSel].k}] 내려놓을 칸을 선택하세요` : (sSel ? '이동할 칸을 선택하세요' : '기물 또는 손패를 선택하세요');
-
-            const renderHandBox = (boxId, side) => {
-                const box = document.getElementById(boxId);
-                box.innerHTML = '';
-                const order = ['R', 'B', 'G', 'S', 'N', 'L', 'P'];
-                order.forEach(t => {
-                    const cnt = sHands[side][t] || 0;
-                    if (cnt <= 0) return;
-                    const active = sTurn === side && sHandSel === t;
-                    const btn = document.createElement('button');
-                    btn.className = `px-2 py-0.5 rounded-lg font-serif-kr font-black text-xs flex items-center gap-1 border ${active ? 'bg-amber-400 text-stone-950 border-white scale-105' : 'bg-amber-100/90 text-stone-900 border-amber-700/40'}`;
-                    btn.textContent = `${S_INFO[t].k}×${cnt}`;
-                    btn.onclick = () => {
-                        if (matchFinished || sTurn !== side || (activeMode.startsWith('ai-') && sTurn === 2) || (activeMode === 'online' && sTurn !== mySideNum)) return;
-                        if (active) {
-                            sHandSel = null;
-                            sLegal = [];
-                        } else {
-                            sSel = null;
-                            sHandSel = t;
-                            sLegal = sDrops(sBoard, side, t);
-                            playWoodSound('move', 0.65);
-                        }
-                        renderShogi();
-                    };
-                    box.appendChild(btn);
-                });
-            };
-            renderHandBox('p1ShogiHand', 1);
-            renderHandBox('p2ShogiHand', 2);
-
-            const chk = sInCheck(sBoard, sTurn);
-            for (let r = 0; r < 9; r++) {
-                for (let c = 0; c < 9; c++) {
-                    const cell = document.createElement('div');
-                    cell.className = 'relative flex items-center justify-center border-[0.5px] board-cell-border cursor-pointer';
-                    if (sLast && ((sLast.toR === r && sLast.toC === c) || (sLast.fromR === r && sLast.fromC === c))) {
-                        cell.classList.add('cell-last-move');
-                    }
-                    const p = sBoard[r][c];
-                    if (p) {
-                        if (p.t === 'K' && p.o === sTurn && chk) cell.classList.add('cell-check');
-                        const info = S_INFO[p.t];
-                        const glyph = (p.t === 'K' && p.o === 2 && info.gk) ? info.gk : info.k;
-                        const isSelected = sSel && sSel.r === r && sSel.c === c;
-                        cell.innerHTML = `
-                            <div class="koma-wrapper ${isSelected ? 'selected' : ''}">
-                                <div class="koma-piece ${p.o === 2 ? 'koma-gote' : ''}">
-                                    <span class="font-serif-kr font-black text-sm sm:text-lg leading-none ${info.pr ? 'promoted-text' : 'normal-text'}">${glyph}</span>
-                                    ${sKoLabel ? `<span class="text-[8px] font-bold leading-none mt-0.5 ${info.pr ? 'promoted-text' : 'normal-text'} opacity-80">${info.ko}</span>` : ''}
-                                </div>
-                            </div>
-                        `;
-                    }
-                    const lm = sLegal.find(x => x.toR === r && x.toC === c);
-                    if (lm) {
-                        if (p) cell.insertAdjacentHTML('beforeend', '<div class="valid-capture-ring"></div>');
-                        else cell.insertAdjacentHTML('beforeend', `<div class="${lm.canP ? 'valid-move-promo-dot' : 'valid-move-dot'}"></div>`);
-                    }
-
-                    cell.onclick = () => {
-                        if (matchFinished || (activeMode.startsWith('ai-') && sTurn === 2) || (activeMode === 'online' && sTurn !== mySideNum)) return;
-                        const hit = sLegal.find(x => x.toR === r && x.toC === c);
-                        if (hit) {
-                            if (hit.canP && !hit.mustP) {
-                                sPromoPend = hit;
-                                document.getElementById('shogiPromoYesGlyph').textContent = S_INFO[S_INFO[sBoard[hit.fromR][hit.fromC].t].p].k;
-                                document.getElementById('shogiPromoNoGlyph').textContent = S_INFO[sBoard[hit.fromR][hit.fromC].t].k;
-                                document.getElementById('shogiPromoBox').classList.remove('hidden');
-                                return;
-                            }
-                            doShogiMove(hit, Boolean(hit.mustP), false);
-                            return;
-                        }
-                        if (p && p.o === sTurn) {
-                            sHandSel = null;
-                            sSel = { r, c };
-                            sLegal = sMovesFrom(sBoard, r, c);
-                            playWoodSound('move', 0.65);
-                        } else {
-                            sSel = null;
-                            sHandSel = null;
-                            sLegal = [];
-                        }
-                        renderShogi();
-                    };
-                    el.appendChild(cell);
+                if (hasRemoteSheetSync()) {
+                    const seq = Date.now();
+                    pushToAppSheet('PUSH_ROOM_MOVE', {
+                        code: activeRoom.code,
+                        sender: CLIENT_UID,
+                        seq,
+                        payload
+                    });
                 }
             }
         }
@@ -2942,6 +2923,8 @@ function doPost(e) {
             }
             applyThemeClass(currentUser.equippedTheme);
             updateAllProfileAndHeaderUI();
+            startCrossDevicePolling();
+            if (hasRemoteSheetSync()) fetchRemoteRoomsFromSheet();
             switchView('lobby');
         };
     </script>
