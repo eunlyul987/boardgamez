@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>보드게임즈 (BOARDGAMEZ)</title>
+    <title>보드게임즈 (BOARDGAMEZ) - 통합 보드게임 플랫폼</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
     <style>
@@ -275,12 +275,16 @@
         .pbg-hanok-moon { background: linear-gradient(135deg, #1e293b 0%, #0f172a 60%, #78350f 100%); }
         .pbg-nebula-galaxy { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #0f172a 100%); }
         .pbg-golden-temple { background: linear-gradient(135deg, #78350f 0%, #b45309 50%, #451a03 100%); }
+        .pbg-sakura-breeze { background: linear-gradient(135deg, #831843 0%, #be185d 50%, #3b0724 100%); }
+        .pbg-emerald-forest { background: linear-gradient(135deg, #064e3b 0%, #047857 55%, #022c22 100%); }
 
         .nick-default { color: #fef3c7; }
         .nick-holo { background: linear-gradient(90deg, #22d3ee, #e879f9, #facc15); -webkit-background-clip: text; color: transparent; font-weight: 900; }
         .nick-magma { background: linear-gradient(90deg, #fb7185, #f97316, #facc15); -webkit-background-clip: text; color: transparent; font-weight: 900; }
         .nick-emerald { color: #34d399; text-shadow: 0 0 8px rgba(52,211,153,0.65); }
         .nick-diamond { color: #ffffff; text-shadow: 0 0 10px rgba(224,242,254,0.95); }
+        .nick-royal-gold { background: linear-gradient(90deg, #fef08a, #f59e0b, #fde047); -webkit-background-clip: text; color: transparent; font-weight: 900; }
+        .nick-cyber-cyan { color: #67e8f9; text-shadow: 0 0 10px rgba(34,211,238,0.85); }
 
         @keyframes goldConfetti {
             0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
@@ -1220,7 +1224,10 @@ function doPost(e) {
                 { id: 'av-fox', name: '사이버 키츠네', price: 1200, icon: '🦊' },
                 { id: 'av-dragon', name: '황금 용왕', price: 2500, icon: '🐉' },
                 { id: 'av-rabbit', name: '달토끼 사범', price: 1800, icon: '🐰' },
-                { id: 'av-phoenix', name: '불사조 마스터', price: 3900, icon: '🦅' }
+                { id: 'av-phoenix', name: '불사조 마스터', price: 3900, icon: '🦅' },
+                { id: 'av-owl', name: '밤의 지략가 올빼미', price: 2100, icon: '🦉' },
+                { id: 'av-panda', name: '선비 판다', price: 2200, icon: '🐼' },
+                { id: 'av-unicorn', name: '환상의 유니콘', price: 4200, icon: '🦄' }
             ],
             borders: [
                 { id: 'border-style-none', name: '심플 화이트', price: 0, freeDefault: true, cssClass: 'border-style-none' },
@@ -1234,21 +1241,28 @@ function doPost(e) {
                 { id: 'pbg-tokyo-neon', name: '도쿄 네온 시티', price: 1600, cssClass: 'pbg-tokyo-neon' },
                 { id: 'pbg-hanok-moon', name: '고즈넉한 한옥 달밤', price: 2200, cssClass: 'pbg-hanok-moon' },
                 { id: 'pbg-nebula-galaxy', name: '성운 은하수', price: 3100, cssClass: 'pbg-nebula-galaxy' },
-                { id: 'pbg-golden-temple', name: '황금 사원', price: 4400, cssClass: 'pbg-golden-temple' }
+                { id: 'pbg-golden-temple', name: '황금 사원', price: 4400, cssClass: 'pbg-golden-temple' },
+                { id: 'pbg-sakura-breeze', name: '봄바람 벚꽃 야경', price: 2700, cssClass: 'pbg-sakura-breeze' },
+                { id: 'pbg-emerald-forest', name: '비취 숲속 정자', price: 2900, cssClass: 'pbg-emerald-forest' }
             ],
             nickColors: [
                 { id: 'nick-default', name: '클래식 아이보리', price: 0, freeDefault: true, cssClass: 'nick-default', sample: '크림' },
                 { id: 'nick-emerald', name: '에메랄드 네온', price: 1300, cssClass: 'nick-emerald', sample: '네온' },
                 { id: 'nick-holo', name: '홀로그램 시안-핑크', price: 2700, cssClass: 'nick-holo', sample: '홀로' },
                 { id: 'nick-magma', name: '용암 레드-골드', price: 3400, cssClass: 'nick-magma', sample: '용암' },
-                { id: 'nick-diamond', name: '순백 다이아 광채', price: 4600, cssClass: 'nick-diamond', sample: '다이아' }
+                { id: 'nick-diamond', name: '순백 다이아 광채', price: 4600, cssClass: 'nick-diamond', sample: '다이아' },
+                { id: 'nick-royal-gold', name: '로얄 골드 빛줄기', price: 3800, cssClass: 'nick-royal-gold', sample: '골드' },
+                { id: 'nick-cyber-cyan', name: '사이버 시안 글로우', price: 2000, cssClass: 'nick-cyber-cyan', sample: '시안' }
             ],
             stickers: [
                 { id: 'st-clover', name: '행운의 클로버', price: 900, icon: '🍀' },
                 { id: 'st-crown', name: '보드왕 크라운', price: 1900, icon: '👑' },
                 { id: 'st-flame', name: '불꽃 연승', price: 1500, icon: '🔥' },
                 { id: 'st-gem', name: '보석 컬렉터', price: 2300, icon: '💎' },
-                { id: 'st-star', name: '전설의 별', price: 3000, icon: '🌟' }
+                { id: 'st-star', name: '전설의 별', price: 3000, icon: '🌟' },
+                { id: 'st-trophy', name: '명예 트로피', price: 2600, icon: '🏆' },
+                { id: 'st-lightning', name: '번개 한 수', price: 1400, icon: '⚡' },
+                { id: 'st-heart', name: '우정 하트', price: 1100, icon: '💖' }
             ]
         };
 
