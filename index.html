@@ -2157,7 +2157,8 @@ function doPost(e) {
                         const changed = JSON.stringify(fresh) !== JSON.stringify(activeRoom);
                         activeRoom = fresh;
                         if (activeRoom.started && !document.getElementById('waitingView').classList.contains('hidden')) {
-                            startGame(activeRoom.gameKey, 'online', myRoomSide === 'host' ? 1 : 2);
+                            const resolvedSide = myRoomSide === 'host' ? 1 : (myRoomSide === 'guest' ? 2 : (currentUser && activeRoom.hostNick === currentUser.nickname ? 1 : 2));
+                            startGame(activeRoom.gameKey, 'online', resolvedSide);
                         } else if (changed && !document.getElementById('waitingView').classList.contains('hidden')) {
                             renderWaitingRoom();
                         } else if (changed && !document.getElementById('gameView').classList.contains('hidden') && activeMode === 'online') {
@@ -2534,7 +2535,19 @@ function doPost(e) {
         function startGame(gameType, mode, sideNum = 1) {
             activeGame = gameType;
             activeMode = mode;
-            mySideNum = sideNum;
+            if (mode === 'online' && activeRoom && currentUser) {
+                if (activeRoom.hostNick === currentUser.nickname) {
+                    myRoomSide = 'host';
+                    mySideNum = 1;
+                } else if (activeRoom.guestNick === currentUser.nickname) {
+                    myRoomSide = 'guest';
+                    mySideNum = 2;
+                } else {
+                    mySideNum = sideNum;
+                }
+            } else {
+                mySideNum = sideNum;
+            }
             matchFinished = false;
             moveHistoryLog = [];
             document.getElementById('matchEndBox').classList.add('hidden');
@@ -2608,7 +2621,7 @@ function doPost(e) {
             });
             currentUser.history = currentUser.history.slice(0, 20);
 
-            persistCurrentUser('RECORD_MATCH', { game: activeGame, won, reward });
+            persistCurrentUser('RECORD_MATCH', { game: activeGame, won, reward, winnerNum, roomCode: activeRoom ? activeRoom.code : null });
             playWoodSound(won ? 'win' : 'move');
 
             document.getElementById('endIcon').textContent = won ? '🏆' : '💪';
