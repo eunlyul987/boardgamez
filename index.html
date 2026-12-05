@@ -393,7 +393,7 @@
             <!-- 내 프로필 요약 카드 (배경/테두리/스티커/닉네임컬러 반영) -->
             <div id="lobbyProfileCard" class="lg:col-span-7 pbg-default border-style-none rounded-2xl p-3.5 sm:p-4 text-white shadow-lg flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div id="lobbyAvatarBox" class="w-14 h-14 rounded-2xl bg-stone-800/90 border-2 border-amber-400/60 flex items-center justify-center text-3xl shrink-0 shadow">
+                    <div id="lobbyAvatarBox" class="w-14 h-14 rounded-2xl bg-stone-800/90 border-2 border-amber-400/60 flex items-center justify-center text-3xl shrink-0 shadow overflow-hidden">
                         🎲
                     </div>
                     <div class="min-w-0">
@@ -880,7 +880,7 @@
         <div class="bg-stone-900 text-amber-50 border-2 border-amber-500/60 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="px-4 sm:px-6 py-3.5 bg-stone-950 flex items-center justify-between border-b border-stone-800">
                 <div>
-                    <h2 class="text-base sm:text-lg font-black text-amber-300">🏪 보드게임즈 상점</h2>
+                    <h2 class="text-base sm:text-lg font-black text-amber-300">🏪 보드게임즈 상점 (코스메틱 전용 · 규칙 영향 0%)</h2>
                     <p class="text-[11px] text-stone-400">골드를 모아 프리미엄 테마와 프로필 꾸미기 아이템을 소장하세요!</p>
                 </div>
                 <div class="flex items-center gap-2.5">
@@ -929,13 +929,38 @@
             <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
                 <!-- 실시간 프로필 카드 프리뷰 -->
                 <div id="studioPreviewCard" class="pbg-default border-style-none rounded-2xl p-4 flex items-center gap-4 shadow-lg">
-                    <div id="studioPreviewAvatar" class="w-16 h-16 rounded-2xl bg-stone-800/90 flex items-center justify-center text-4xl shrink-0">🎲</div>
+                    <div id="studioPreviewAvatar" class="w-16 h-16 rounded-2xl bg-stone-800/90 flex items-center justify-center text-4xl shrink-0 overflow-hidden">🎲</div>
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
                             <span id="studioPreviewNick" class="text-lg font-black nick-default">게스트</span>
                             <span id="studioPreviewStickers" class="text-base"></span>
                         </div>
                         <div id="studioPreviewMeta" class="text-xs text-stone-300 mt-1">승률 및 전적</div>
+                    </div>
+                </div>
+
+                <!-- 프로필 사진 커스텀 (이미지 파일 업로드 + 텍스트/배경/글자색 조합) -->
+                <div class="bg-stone-800/75 border border-cyan-500/35 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="font-black text-cyan-300">🖼️ 프로필 사진 커스텀</div>
+                        <span class="text-[10px] text-stone-400">내 사진 업로드 또는 나만의 커스텀 아바타 제작</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="px-3 py-1.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-black cursor-pointer transition shrink-0">
+                            📁 사진 파일 선택
+                            <input id="customAvatarFileInput" type="file" accept="image/*" class="hidden">
+                        </label>
+                        <input id="customAvatarTextInput" type="text" maxlength="4" placeholder="이니셜/이모지(최대 4자)" class="w-32 px-2.5 py-1.5 rounded-xl bg-stone-900 text-white border border-stone-600 focus:border-cyan-400 focus:outline-none font-bold">
+                        <label class="flex items-center gap-1 px-2 py-1 rounded-xl bg-stone-900 border border-stone-600 text-[11px] text-stone-200">
+                            <span>배경</span>
+                            <input id="customAvatarBgInput" type="color" value="#0f172a" class="w-6 h-5 bg-transparent border-0 cursor-pointer">
+                        </label>
+                        <label class="flex items-center gap-1 px-2 py-1 rounded-xl bg-stone-900 border border-stone-600 text-[11px] text-stone-200">
+                            <span>글자</span>
+                            <input id="customAvatarFgInput" type="color" value="#22d3ee" class="w-6 h-5 bg-transparent border-0 cursor-pointer">
+                        </label>
+                        <button id="saveCustomTextAvatarBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black transition">커스텀 적용</button>
+                        <button id="clearCustomAvatarBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 text-stone-200 font-bold transition">기본 복귀</button>
                     </div>
                 </div>
 
@@ -1702,6 +1727,24 @@ function doPost(e) {
             return found ? found.icon : '🎲';
         }
 
+        function renderAvatarIntoElement(el, profileObj = {}) {
+            if (!el) return;
+            const custom = profileObj.customAvatar;
+            el.style.background = '';
+            el.style.color = '';
+            if (custom && custom.mode === 'image' && custom.src) {
+                el.innerHTML = `<img src="${custom.src}" alt="커스텀 프로필 사진" class="w-full h-full object-cover" onerror="this.onerror=null;this.parentElement.textContent='${getAvatarIcon(profileObj.avatar)}';">`;
+                return;
+            }
+            if (custom && custom.mode === 'badge' && custom.text) {
+                el.style.background = custom.bg || '#0f172a';
+                el.style.color = custom.fg || '#22d3ee';
+                el.innerHTML = `<span class="font-black text-sm sm:text-base tracking-tight leading-none px-1 truncate">${custom.text}</span>`;
+                return;
+            }
+            el.textContent = getAvatarIcon(profileObj.avatar);
+        }
+
         function getStickerIcon(stId) {
             const found = SHOP_CATALOG.stickers.find(s => s.id === stId);
             return found ? found.icon : '';
@@ -1723,7 +1766,7 @@ function doPost(e) {
             card.style.outline = `2px solid ${p.accent || '#f59e0b'}`;
 
             const avBox = document.getElementById('lobbyAvatarBox');
-            avBox.textContent = getAvatarIcon(p.avatar);
+            renderAvatarIntoElement(avBox, p);
             avBox.style.borderColor = p.accent || '#f59e0b';
 
             const nickEl = document.getElementById('lobbyNicknameText');
@@ -1871,8 +1914,13 @@ function doPost(e) {
             prev.style.outline = `2px solid ${p.accent}`;
 
             const av = document.getElementById('studioPreviewAvatar');
-            av.textContent = getAvatarIcon(p.avatar);
+            renderAvatarIntoElement(av, p);
             av.style.border = `2px solid ${p.accent}`;
+
+            const custom = p.customAvatar || {};
+            document.getElementById('customAvatarTextInput').value = custom.mode === 'badge' ? (custom.text || '') : '';
+            document.getElementById('customAvatarBgInput').value = custom.bg || '#0f172a';
+            document.getElementById('customAvatarFgInput').value = custom.fg || '#22d3ee';
 
             const nick = document.getElementById('studioPreviewNick');
             nick.textContent = currentUser.nickname;
@@ -1920,6 +1968,64 @@ function doPost(e) {
 
             document.getElementById('profileStudioModal').classList.remove('hidden');
         }
+
+        document.getElementById('customAvatarFileInput').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > 1.5 * 1024 * 1024) {
+                showToast('1.5MB 이하의 이미지 파일을 선택해주세요.', 'warn');
+                e.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 240;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else if (h >= w && h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    currentUser.profile.customAvatar = { mode: 'image', src: dataUrl };
+                    persistCurrentUser('UPDATE_CUSTOM_AVATAR_IMAGE', { mode: 'image' });
+                    playWoodSound('coin');
+                    openProfileStudioModal();
+                    showToast('🖼️ 커스텀 프로필 사진이 적용되었습니다!', 'success');
+                };
+                img.onerror = () => showToast('이미지를 불러올 수 없습니다.', 'error');
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        });
+
+        document.getElementById('saveCustomTextAvatarBtn').addEventListener('click', () => {
+            const text = document.getElementById('customAvatarTextInput').value.trim();
+            const bg = document.getElementById('customAvatarBgInput').value;
+            const fg = document.getElementById('customAvatarFgInput').value;
+            if (!text) {
+                showToast('이니셜 또는 이모지를 1자 이상 입력해주세요.', 'warn');
+                return;
+            }
+            currentUser.profile.customAvatar = { mode: 'badge', text, bg, fg };
+            persistCurrentUser('UPDATE_CUSTOM_AVATAR_BADGE', { mode: 'badge', text, bg, fg });
+            playWoodSound('coin');
+            openProfileStudioModal();
+            showToast('✨ 커스텀 아바타 배지가 적용되었습니다!', 'success');
+        });
+
+        document.getElementById('clearCustomAvatarBtn').addEventListener('click', () => {
+            currentUser.profile.customAvatar = null;
+            persistCurrentUser('CLEAR_CUSTOM_AVATAR', {});
+            playWoodSound('move', 0.7);
+            openProfileStudioModal();
+            showToast('기본 아바타로 복귀했습니다.', 'info');
+        });
 
         // --- 8. 출석·미션 & 로비 채팅 & 6자리 방 ---
         function openPerksModal() {
