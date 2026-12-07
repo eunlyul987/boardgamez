@@ -1319,16 +1319,84 @@ function doPost(e) {
             };
         }
 
+        function normalizeRemoteUserRecord(rawUser, fallbackNick = '') {
+            if (!rawUser || typeof rawUser !== 'object') return null;
+            const nick = String(rawUser.nickname || rawUser.Nickname || fallbackNick || '').trim();
+            if (!nick) return null;
+
+            const base = createDefaultUserRecord(nick, '');
+            let parsedProf = {};
+            if (typeof rawUser.profile === 'string' && rawUser.profile.trim()) {
+                try { parsedProf = JSON.parse(rawUser.profile); } catch (e) {}
+            } else if (rawUser.profile && typeof rawUser.profile === 'object') {
+                parsedProf = rawUser.profile;
+            } else if (typeof rawUser.ProfileJson === 'string' && rawUser.ProfileJson.trim()) {
+                try { parsedProf = JSON.parse(rawUser.ProfileJson); } catch (e) {}
+            }
+
+            const mergedProfile = { ...base.profile, ...parsedProf };
+            const owned = Array.isArray(rawUser.owned) && rawUser.owned.length
+                ? Array.from(new Set([...base.owned, ...rawUser.owned]))
+                : base.owned;
+
+            const pwVal = rawUser.password ?? rawUser.PasswordHash ?? '';
+            return {
+                ...base,
+                nickname: nick,
+                password: String(pwVal),
+                gold: Number(rawUser.gold ?? rawUser.Gold ?? 1000),
+                wins: Number(rawUser.wins ?? rawUser.Wins ?? 0),
+                losses: Number(rawUser.losses ?? rawUser.Losses ?? 0),
+                equippedTheme: String(rawUser.equippedTheme ?? rawUser.EquippedTheme ?? 'theme-wood'),
+                owned,
+                profile: mergedProfile,
+                dailyClaimedDate: String(rawUser.dailyClaimedDate || ''),
+                gamesPlayedCount: Number(rawUser.gamesPlayedCount || 0),
+                missionClaimed: Boolean(rawUser.missionClaimed),
+                history: Array.isArray(rawUser.history) ? rawUser.history : []
+            };
+        }
+
+        function extractUserFromPayload(data, nickname) {
+            if (!data || typeof data !== 'object') return null;
+            if (data.user && typeof data.user === 'object') return normalizeRemoteUserRecord(data.user, nickname);
+            if (data.data && data.data.user && typeof data.data.user === 'object') return normalizeRemoteUserRecord(data.data.user, nickname);
+            if (data.data && typeof data.data === 'object' && (data.data.nickname || data.data.Nickname)) {
+                return normalizeRemoteUserRecord(data.data, nickname);
+            }
+            if (Array.isArray(data.users)) {
+                const target = String(nickname || '').trim().toLowerCase();
+                const hit = data.users.find(u => String(u.nickname || u.Nickname || '').trim().toLowerCase() === target);
+                if (hit) return normalizeRemoteUserRecord(hit, nickname);
+            }
+            if (data.nickname || data.Nickname) {
+                return normalizeRemoteUserRecord(data, nickname);
+            }
+            return null;
+        }
+
         async function fetchRemoteUserFromSheet(nickname) {
             if (!hasRemoteSheetSync() || !nickname) return null;
-            try {
-                const sep = APPSHEET_WEBHOOK_URL.includes('?') ? '&' : '?';
-                const res = await fetch(`${APPSHEET_WEBHOOK_URL.trim()}${sep}action=getUser&nickname=${encodeURIComponent(nickname)}&_t=${Date.now()}`, { cache: 'no-store' });
-                const data = await res.json();
-                if (data && data.ok && data.user && data.user.nickname) {
-                    return data.user;
-                }
-            } catch (err) {}
+            const cleanNick = String(nickname).trim();
+            const endpoints = [
+                `action=getUser&nickname=${encodeURIComponent(cleanNick)}`,
+                `action=getUser&nick=${encodeURIComponent(cleanNick)}`,
+                `action=findUser&nickname=${encodeURIComponent(cleanNick)}`,
+                `action=getUsers&nickname=${encodeURIComponent(cleanNick)}`
+            ];
+            for (const q of endpoints) {
+                try {
+                    const sep = APPSHEET_WEBHOOK_URL.includes('?') ? '&' : '?';
+                    const res = await fetch(`${APPSHEET_WEBHOOK_URL.trim()}${sep}${q}&_t=${Date.now()}`, { cache: 'no-store' });
+                    const text = await res.text();
+                    let data = null;
+                    try { data = JSON.parse(text); } catch (e) { continue; }
+                    const found = extractUserFromPayload(data, cleanNick);
+                    if (found && String(found.nickname).trim().toLowerCase() === cleanNick.toLowerCase()) {
+                        return found;
+                    }
+                } catch (err) {}
+            }
             return null;
         }
 
@@ -1402,6 +1470,7 @@ function doPost(e) {
                     currentUser.gold = Number(remote.gold ?? currentUser.gold);
                     currentUser.wins = Number(remote.wins ?? currentUser.wins);
                     currentUser.losses = Number(remote.losses ?? currentUser.losses);
+                    if (remote.password) currentUser.password = remote.password;
                     if (remote.equippedTheme) currentUser.equippedTheme = remote.equippedTheme;
                     if (remote.profile && Object.keys(remote.profile).length) {
                         currentUser.profile = { ...currentUser.profile, ...remote.profile };
@@ -1450,6 +1519,7 @@ function doPost(e) {
             const nick = document.getElementById('authNickInput').value.trim();
             const pw = document.getElementById('authPwInput').value;
             const errEl = document.getElementById('authErrorMsg');
+            const subBtn = document.getElementById('authSubmitBtn');
             errEl.classList.add('hidden');
 
             if (nick.length < 2 || nick.length > 12) {
@@ -1463,60 +1533,79 @@ function doPost(e) {
                 return;
             }
 
-            const db = loadAccountsDB();
-            const key = nick.toLowerCase();
-            const remoteUser = await fetchRemoteUserFromSheet(nick);
+            subBtn.disabled = true;
+            const prevBtnText = subBtn.textContent;
+            subBtn.textContent = '시트·계정 확인 중...';
 
-            if (authMode === 'register') {
-                if (db[key] || remoteUser) {
-                    errEl.textContent = `이미 사용 중인 닉네임입니다 ("${nick}"). 다른 닉네임을 입력해주세요!`;
-                    errEl.classList.remove('hidden');
-                    playWoodSound('error');
-                    return;
-                }
-                const newAcc = createDefaultUserRecord(nick, pw);
-                db[key] = newAcc;
-                saveAccountsDB(db);
-                currentUser = newAcc;
-                localStorage.setItem('boardgamez_active_nick', newAcc.nickname);
-                document.getElementById('authModal').classList.add('hidden');
-                applyThemeClass(currentUser.equippedTheme);
-                updateAllProfileAndHeaderUI();
-                pushToAppSheet('REGISTER_USER', { nickname: nick });
-                showToast(`🎉 "${nick}" 닉네임으로 가입 및 로그인되었습니다! (+1,000G)`, 'success');
-            } else {
-                if (!db[key] && !remoteUser) {
-                    errEl.textContent = '존재하지 않는 닉네임입니다. [새 닉네임 등록] 탭에서 먼저 등록해주세요.';
-                    errEl.classList.remove('hidden');
-                    return;
-                }
-                const candidate = db[key] || {
-                    ...createDefaultUserRecord(remoteUser.nickname || nick, pw),
-                    gold: Number(remoteUser.gold ?? 1000),
-                    wins: Number(remoteUser.wins ?? 0),
-                    losses: Number(remoteUser.losses ?? 0),
-                    equippedTheme: remoteUser.equippedTheme || 'theme-wood',
-                    profile: {
-                        ...createDefaultUserRecord(nick, pw).profile,
-                        ...(remoteUser.profile || {})
+            try {
+                const db = loadAccountsDB();
+                const key = nick.toLowerCase();
+                const remoteUser = await fetchRemoteUserFromSheet(nick);
+
+                if (authMode === 'register') {
+                    if (db[key] || remoteUser) {
+                        errEl.textContent = `이미 사용 중인 닉네임입니다 ("${nick}"). 다른 닉네임을 입력해주세요!`;
+                        errEl.classList.remove('hidden');
+                        playWoodSound('error');
+                        return;
                     }
-                };
-                if (candidate.password && candidate.password !== pw) {
-                    errEl.textContent = '비밀번호가 일치하지 않습니다.';
-                    errEl.classList.remove('hidden');
-                    return;
+                    const newAcc = createDefaultUserRecord(nick, pw);
+                    db[key] = newAcc;
+                    saveAccountsDB(db);
+                    currentUser = newAcc;
+                    localStorage.setItem('boardgamez_active_nick', newAcc.nickname);
+                    document.getElementById('authModal').classList.add('hidden');
+                    applyThemeClass(currentUser.equippedTheme);
+                    updateAllProfileAndHeaderUI();
+                    pushToAppSheet('REGISTER_USER', { nickname: nick });
+                    showToast(`🎉 "${nick}" 닉네임으로 가입 및 로그인되었습니다! (+1,000G)`, 'success');
+                } else {
+                    const localCandidate = db[key] || null;
+                    if (!localCandidate && !remoteUser) {
+                        errEl.textContent = '존재하지 않는 닉네임입니다. [새 닉네임 등록] 탭에서 먼저 등록해주세요.';
+                        errEl.classList.remove('hidden');
+                        return;
+                    }
+
+                    const candidate = {
+                        ...createDefaultUserRecord(remoteUser?.nickname || localCandidate?.nickname || nick, localCandidate?.password || remoteUser?.password || pw),
+                        ...(localCandidate || {}),
+                        ...(remoteUser ? {
+                            nickname: remoteUser.nickname || localCandidate?.nickname || nick,
+                            gold: Number(remoteUser.gold ?? localCandidate?.gold ?? 1000),
+                            wins: Number(remoteUser.wins ?? localCandidate?.wins ?? 0),
+                            losses: Number(remoteUser.losses ?? localCandidate?.losses ?? 0),
+                            equippedTheme: remoteUser.equippedTheme || localCandidate?.equippedTheme || 'theme-wood',
+                            password: remoteUser.password || localCandidate?.password || '',
+                            profile: {
+                                ...createDefaultUserRecord(nick, pw).profile,
+                                ...(localCandidate?.profile || {}),
+                                ...(remoteUser.profile && Object.keys(remoteUser.profile).length ? remoteUser.profile : {})
+                            }
+                        } : {})
+                    };
+
+                    if (candidate.password && candidate.password !== pw) {
+                        errEl.textContent = '비밀번호가 일치하지 않습니다.';
+                        errEl.classList.remove('hidden');
+                        return;
+                    }
+
+                    candidate.password = pw;
+                    hydrateUserCustomAvatar(candidate);
+                    db[key] = candidate;
+                    saveAccountsDB(db);
+                    currentUser = candidate;
+                    localStorage.setItem('boardgamez_active_nick', currentUser.nickname);
+                    document.getElementById('authModal').classList.add('hidden');
+                    applyThemeClass(currentUser.equippedTheme);
+                    updateAllProfileAndHeaderUI();
+                    pushToAppSheet('LOGIN_USER', { nickname: candidate.nickname });
+                    showToast(`환영합니다, ${currentUser.nickname}님!`, 'success');
                 }
-                candidate.password = pw;
-                hydrateUserCustomAvatar(candidate);
-                db[key] = candidate;
-                saveAccountsDB(db);
-                currentUser = candidate;
-                localStorage.setItem('boardgamez_active_nick', currentUser.nickname);
-                document.getElementById('authModal').classList.add('hidden');
-                applyThemeClass(currentUser.equippedTheme);
-                updateAllProfileAndHeaderUI();
-                pushToAppSheet('LOGIN_USER', { nickname: nick });
-                showToast(`환영합니다, ${currentUser.nickname}님!`, 'success');
+            } finally {
+                subBtn.disabled = false;
+                subBtn.textContent = prevBtnText;
             }
         });
 
@@ -1558,7 +1647,7 @@ function doPost(e) {
             document.getElementById('accountSettingsModal').classList.remove('hidden');
         }
 
-        document.getElementById('settingsChangeNickBtn').addEventListener('click', () => {
+        document.getElementById('settingsChangeNickBtn').addEventListener('click', async () => {
             const newNick = document.getElementById('settingsNewNickInput').value.trim();
             if (newNick.length < 2 || newNick.length > 12) {
                 setSettingsFeedback('닉네임은 2자 이상 12자 이하로 입력해주세요.', 'error');
@@ -1568,8 +1657,9 @@ function doPost(e) {
             const oldKey = oldNick.toLowerCase();
             const newKey = newNick.toLowerCase();
             const db = loadAccountsDB();
+            const remoteExists = (oldKey !== newKey) ? await fetchRemoteUserFromSheet(newNick) : null;
 
-            if (oldKey !== newKey && db[newKey]) {
+            if (oldKey !== newKey && (db[newKey] || remoteExists)) {
                 setSettingsFeedback(`이미 사용 중인 닉네임입니다 ("${newNick}").`, 'error');
                 playWoodSound('error');
                 return;
@@ -2655,8 +2745,13 @@ function doPost(e) {
             } else if (payload.g === 'go' && (activeGame === 'go9' || activeGame === 'go13')) {
                 if (payload.pass) doGoPass(true);
                 else if (typeof payload.r === 'number' && typeof payload.c === 'number') doGoMove(payload.r, payload.c, true, false);
-            } else if (payload.g === 'gomoku' && activeGame === 'gomoku' && typeof payload.r === 'number' && typeof payload.c === 'number') {
-                doGomokuMove(payload.r, payload.c, true, false);
+            } else if (payload.g === 'gomoku' && activeGame === 'gomoku') {
+                const r = Number(payload.r);
+                const c = Number(payload.c);
+                const col = Number(payload.col || 0);
+                if (Number.isInteger(r) && Number.isInteger(c)) {
+                    doGomokuMove(r, c, true, false, col);
+                }
             } else if (payload.g === 'chess' && activeGame === 'chess' && payload.move) {
                 doChessMove(payload.move, payload.prom || 'Q', true);
             } else if (payload.g === 'alkkagi' && activeGame === 'alkkagi' && payload.shot) {
@@ -3134,13 +3229,13 @@ function doPost(e) {
             }
             return false;
         }
-
-        function doGomokuMove(r, c, rem = false, fromAI = false) {
-            if (matchFinished || mBoard[r][c] !== 0) return;
+        function doGomokuMove(r, c, rem = false, fromAI = false, forcedCol = 0) {
+            if (matchFinished || !mBoard[r] || mBoard[r][c] !== 0) return;
             if (!rem && !fromAI && ((activeMode !== 'online' && activeMode.startsWith('ai-') && mTurn === 2) || (activeMode === 'online' && mTurn !== mySideNum))) return;
             mHist.push({ b: mBoard.map(x => [...x]), t: mTurn, l: mLast });
-            const placedColor = mTurn;
-            mBoard[r][c] = placedColor; mLast = { r, c };
+            const placedColor = (rem && (forcedCol === 1 || forcedCol === 2)) ? forcedCol : mTurn;
+            mBoard[r][c] = placedColor;
+            mLast = { r, c };
             logMove(`${placedColor === 1 ? '●' : '○'}(${String.fromCharCode(65 + c)}${15 - r})`);
             if (!rem) sendRemoteMove({ g: 'gomoku', r, c, col: placedColor });
             playWoodSound('move');
@@ -3194,10 +3289,16 @@ function doPost(e) {
                 if (v === 1 || v === 2) {
                     const last = mLast && mLast.r === r && mLast.c === c;
                     const stone = document.createElement('div');
-                    stone.className = `w-[84%] h-[84%] rounded-full z-20 flex items-center justify-center pointer-events-none ${v === 1 ? 'go-stone-black' : 'go-stone-white border border-stone-400/70'}`;
+                    stone.className = `w-[84%] h-[84%] rounded-full relative z-20 flex items-center justify-center pointer-events-none ${v === 1 ? 'go-stone-black' : 'go-stone-white border border-stone-500/80'}`;
+                    stone.style.background = v === 1
+                        ? 'radial-gradient(circle at 32% 30%, #3f3f46 0%, #09090b 80%)'
+                        : 'radial-gradient(circle at 32% 30%, #ffffff 0%, #e7e5e4 78%, #a8a29e 100%)';
+                    stone.style.boxShadow = v === 1
+                        ? '1px 2px 4px rgba(0, 0, 0, 0.7)'
+                        : '0 2px 5px rgba(0, 0, 0, 0.55), inset 0 1px 2px #ffffff';
                     if (last) {
                         const dot = document.createElement('span');
-                        dot.className = `w-2 h-2 rounded-full ${v === 1 ? 'bg-amber-400' : 'bg-rose-500'}`;
+                        dot.className = `w-2 h-2 rounded-full ${v === 1 ? 'bg-amber-400' : 'bg-rose-600'}`;
                         stone.appendChild(dot);
                     }
                     cell.appendChild(stone);
@@ -3230,7 +3331,7 @@ function doPost(e) {
             else if (p.t === 'B') [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b1]) => sl(a, b1));
             else if (p.t === 'R') [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b1]) => sl(a, b1));
             else if (p.t === 'Q') [[-1, -1], [-1, 1], [1, -1], [1, 1], [-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b1]) => sl(a, b1));
-            else if (p.t === 'K') for (let a = -1; a <= 1; a++) for (let b1 = -1; b1 <= 1; b1++) if (a || b1) add(r + a, c + b1);
+            else if (p.t === 'K') for (let a = -1; a <= 1; a++) for (let b1 = -1; b1 <= 1; b1++) if (a || b1) add(a, b1);
             return out;
         }
         function cInCheck(b, o) {
