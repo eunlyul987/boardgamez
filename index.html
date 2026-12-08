@@ -207,8 +207,8 @@
         <!-- VIEW 1: 로비 -->
         <section id="lobbyView" class="space-y-5">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <div id="lobbyProfileCard" class="lg:col-span-7 pbg-default border-style-none rounded-2xl p-3.5 sm:p-4 text-white shadow-lg flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
+                <div id="lobbyProfileCard" class="lg:col-span-7 pbg-default border-style-none rounded-2xl p-3.5 sm:p-4 text-white shadow-lg flex items-center justify-between gap-3 relative overflow-hidden">
+                    <div class="relative z-10 flex items-center gap-3 min-w-0 bg-black/35 backdrop-blur-[2px] px-3 py-2 rounded-2xl">
                         <div id="lobbyAvatarBox" class="w-14 h-14 rounded-2xl bg-stone-900 border-2 border-amber-400 flex items-center justify-center text-2xl shrink-0 overflow-hidden">🎲</div>
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
@@ -222,7 +222,7 @@
                             </div>
                         </div>
                     </div>
-                    <button onclick="openThemeModal()" type="button" class="px-3 py-2 rounded-xl bg-black/40 hover:bg-black/60 border border-white/20 text-xs font-bold shrink-0">테마 변경</button>
+                    <button onclick="openThemeModal()" type="button" class="relative z-10 px-3 py-2 rounded-xl bg-black/55 hover:bg-black/75 border border-white/20 text-xs font-bold shrink-0">테마 변경</button>
                 </div>
 
                 <div class="lg:col-span-5 bg-stone-900/90 border border-amber-500/30 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
@@ -580,14 +580,16 @@
                 <button onclick="document.getElementById('profileStudioModal').classList.add('hidden')" type="button" class="text-stone-400 hover:text-white text-2xl leading-none">&times;</button>
             </div>
             <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
-                <div id="studioPreviewCard" class="pbg-default border-style-none rounded-2xl p-4 flex items-center gap-4 shadow-lg text-white">
-                    <div id="studioPreviewAvatar" class="w-16 h-16 rounded-2xl bg-stone-900 flex items-center justify-center text-2xl overflow-hidden shrink-0">🎲</div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span id="studioPreviewNick" class="text-lg font-black nick-default">플레이어</span>
-                            <span id="studioPreviewStickers" class="text-base"></span>
+                <div id="studioPreviewCard" class="pbg-default border-style-none rounded-2xl p-4 flex items-center gap-4 shadow-lg text-white relative overflow-hidden">
+                    <div class="relative z-10 flex items-center gap-4 bg-black/35 backdrop-blur-[2px] px-3.5 py-2.5 rounded-2xl w-full">
+                        <div id="studioPreviewAvatar" class="w-16 h-16 rounded-2xl bg-stone-900 flex items-center justify-center text-2xl overflow-hidden shrink-0">🎲</div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="studioPreviewNick" class="text-lg font-black nick-default">플레이어</span>
+                                <span id="studioPreviewStickers" class="text-base"></span>
+                            </div>
+                            <div id="studioPreviewMeta" class="text-xs text-stone-300 mt-1"></div>
                         </div>
-                        <div id="studioPreviewMeta" class="text-xs text-stone-300 mt-1"></div>
                     </div>
                 </div>
 
@@ -609,6 +611,18 @@
                         </label>
                         <button id="saveCustomTextAvatarBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black transition">커스텀 적용</button>
                         <button id="clearCustomAvatarBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 text-stone-200 font-bold transition">기본 복귀</button>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-stone-950/80 border border-stone-800 space-y-2.5">
+                    <div class="font-bold text-amber-200">커스텀 프로필 배경 사진</div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold cursor-pointer">
+                            배경 사진 업로드
+                            <input id="customBgFileInput" type="file" accept="image/*" class="hidden">
+                        </label>
+                        <span id="customBgStatusText" class="text-[11px] text-stone-400">기본 배경 사용 중</span>
+                        <button id="clearCustomBgBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 text-stone-200 font-bold transition">배경 기본 복귀</button>
                     </div>
                 </div>
 
@@ -1018,7 +1032,8 @@ function doPost(e) {
                     accent: '#f59e0b',
                     nickColor: 'nick-default',
                     stickers: [],
-                    customAvatar: null
+                    customAvatar: null,
+                    customBg: null
                 },
                 dailyClaimedDate: '',
                 gamesPlayedCount: 0,
@@ -1028,16 +1043,24 @@ function doPost(e) {
             };
         }
 
-        function cacheCustomAvatarByNick(nick, profileObj) {
+        function cacheCustomMediaByNick(nick, profileObj) {
             if (!nick) return;
             try {
                 const cache = JSON.parse(safeStorageGet('boardgamez_avatar_cache_v1') || '{}');
                 const k = String(nick).trim().toLowerCase();
+                const entry = cache[k] || {};
                 if (profileObj && profileObj.customAvatar && profileObj.customAvatar.mode === 'image' && profileObj.customAvatar.src) {
-                    cache[k] = profileObj.customAvatar;
+                    entry.avatar = profileObj.customAvatar;
                 } else {
-                    delete cache[k];
+                    delete entry.avatar;
                 }
+                if (profileObj && profileObj.customBg && profileObj.customBg.src) {
+                    entry.bg = profileObj.customBg;
+                } else {
+                    delete entry.bg;
+                }
+                if (Object.keys(entry).length) cache[k] = entry;
+                else delete cache[k];
                 safeStorageSet('boardgamez_avatar_cache_v1', JSON.stringify(cache));
             } catch (e) {}
         }
@@ -1047,13 +1070,32 @@ function doPost(e) {
             userObj.profile = userObj.profile || {};
             try {
                 const cache = JSON.parse(safeStorageGet('boardgamez_avatar_cache_v1') || '{}');
-                const cachedImg = cache[String(userObj.nickname).trim().toLowerCase()];
-                if ((!userObj.profile.customAvatar || !userObj.profile.customAvatar.src) && cachedImg && cachedImg.src) {
-                    userObj.profile.customAvatar = cachedImg;
-                } else if (userObj.profile.customAvatar && userObj.profile.customAvatar.mode === 'image' && userObj.profile.customAvatar.src) {
-                    cacheCustomAvatarByNick(userObj.nickname, userObj.profile);
+                const rawCached = cache[String(userObj.nickname).trim().toLowerCase()];
+                const cachedAvatar = rawCached?.avatar || (rawCached?.src ? rawCached : null);
+                const cachedBg = rawCached?.bg || null;
+
+                if ((!userObj.profile.customAvatar || !userObj.profile.customAvatar.src) && cachedAvatar && cachedAvatar.src) {
+                    userObj.profile.customAvatar = cachedAvatar;
                 }
+                if ((!userObj.profile.customBg || !userObj.profile.customBg.src) && cachedBg && cachedBg.src) {
+                    userObj.profile.customBg = cachedBg;
+                }
+                cacheCustomMediaByNick(userObj.nickname, userObj.profile);
             } catch (e) {}
+        }
+
+        function applyProfileCardBackground(el, profileObj = {}) {
+            if (!el) return;
+            const cBg = profileObj.customBg;
+            if (cBg && cBg.src) {
+                el.style.backgroundImage = `url("${cBg.src}")`;
+                el.style.backgroundSize = 'cover';
+                el.style.backgroundPosition = 'center';
+            } else {
+                el.style.backgroundImage = '';
+                el.style.backgroundSize = '';
+                el.style.backgroundPosition = '';
+            }
         }
 
         function buildProfileSnapshot(userObj) {
@@ -1556,9 +1598,7 @@ function doPost(e) {
             }
 
             hydrateUserCustomAvatar(currentUser);
-            if (currentUser.profile?.customAvatar?.mode === 'image') {
-                cacheCustomAvatarByNick(newNick, currentUser.profile);
-            }
+            cacheCustomMediaByNick(newNick, currentUser.profile);
             if (db[oldKey]) delete db[oldKey];
             currentUser.nickname = newNick;
             db[newKey] = currentUser;
@@ -1769,8 +1809,9 @@ function doPost(e) {
 
             const p = currentUser.profile || {};
             const card = document.getElementById('lobbyProfileCard');
-            card.className = `lg:col-span-7 ${p.bg || 'pbg-default'} ${p.border || 'border-style-none'} rounded-2xl p-3.5 sm:p-4 text-white shadow-lg flex items-center justify-between gap-3`;
+            card.className = `lg:col-span-7 ${p.bg || 'pbg-default'} ${p.border || 'border-style-none'} rounded-2xl p-3.5 sm:p-4 text-white shadow-lg flex items-center justify-between gap-3 relative overflow-hidden`;
             card.style.outline = `2px solid ${p.accent || '#f59e0b'}`;
+            applyProfileCardBackground(card, p);
 
             const avBox = document.getElementById('lobbyAvatarBox');
             renderAvatarIntoElement(avBox, p);
@@ -1810,7 +1851,7 @@ function doPost(e) {
                 const isEquippedTheme = activeShopCategory === 'themes' && currentUser.equippedTheme === item.id;
                 const isEquippedAv = activeShopCategory === 'avatars' && currentUser.profile.avatar === item.id && !currentUser.profile.customAvatar;
                 const isEquippedBd = activeShopCategory === 'borders' && currentUser.profile.border === item.id;
-                const isEquippedBg = activeShopCategory === 'backgrounds' && currentUser.profile.bg === item.id;
+                const isEquippedBg = activeShopCategory === 'backgrounds' && currentUser.profile.bg === item.id && !currentUser.profile.customBg;
                 const isEquippedNc = activeShopCategory === 'nickColors' && currentUser.profile.nickColor === item.id;
                 const isEquippedSt = activeShopCategory === 'stickers' && (currentUser.profile.stickers || []).includes(item.id);
                 const equipped = isEquippedTheme || isEquippedAv || isEquippedBd || isEquippedBg || isEquippedNc || isEquippedSt;
@@ -1868,11 +1909,13 @@ function doPost(e) {
             } else if (cat === 'avatars') {
                 currentUser.profile.customAvatar = null;
                 currentUser.profile.avatar = id;
-                cacheCustomAvatarByNick(currentUser.nickname, currentUser.profile);
+                cacheCustomMediaByNick(currentUser.nickname, currentUser.profile);
             } else if (cat === 'borders') {
                 currentUser.profile.border = id;
             } else if (cat === 'backgrounds') {
+                currentUser.profile.customBg = null;
                 currentUser.profile.bg = id;
+                cacheCustomMediaByNick(currentUser.nickname, currentUser.profile);
             } else if (cat === 'nickColors') {
                 currentUser.profile.nickColor = id;
             } else if (cat === 'stickers') {
@@ -1920,8 +1963,14 @@ function doPost(e) {
             hydrateUserCustomAvatar(currentUser);
             const p = currentUser.profile;
             const prev = document.getElementById('studioPreviewCard');
-            prev.className = `${p.bg} ${p.border} rounded-2xl p-4 flex items-center gap-4 shadow-lg text-white`;
+            prev.className = `${p.bg} ${p.border} rounded-2xl p-4 flex items-center gap-4 shadow-lg text-white relative overflow-hidden`;
             prev.style.outline = `2px solid ${p.accent}`;
+            applyProfileCardBackground(prev, p);
+
+            const bgStatusEl = document.getElementById('customBgStatusText');
+            if (bgStatusEl) {
+                bgStatusEl.textContent = (p.customBg && p.customBg.src) ? '커스텀 배경 사진 적용 중' : '기본 배경 사용 중';
+            }
 
             const av = document.getElementById('studioPreviewAvatar');
             renderAvatarIntoElement(av, p);
@@ -1974,7 +2023,7 @@ function doPost(e) {
             };
             renderGroup('보유 프로필 사진', 'avatars', id => p.avatar === id && !p.customAvatar);
             renderGroup('보유 프로필 테두리', 'borders', id => p.border === id);
-            renderGroup('보유 프로필 배경', 'backgrounds', id => p.bg === id);
+            renderGroup('보유 프로필 배경', 'backgrounds', id => p.bg === id && !p.customBg);
             renderGroup('보유 닉네임 컬러', 'nickColors', id => p.nickColor === id);
             renderGroup('보유 스티커 (최대 3개)', 'stickers', id => (p.stickers || []).includes(id));
 
@@ -2004,7 +2053,7 @@ function doPost(e) {
                     ctx.drawImage(img, 0, 0, w, h);
                     const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
                     currentUser.profile.customAvatar = { mode: 'image', src: dataUrl };
-                    cacheCustomAvatarByNick(currentUser.nickname, currentUser.profile);
+                    cacheCustomMediaByNick(currentUser.nickname, currentUser.profile);
                     persistCurrentUser('UPDATE_CUSTOM_AVATAR_IMAGE', { mode: 'image' });
                     playWoodSound('coin');
                     openProfileStudioModal();
@@ -2017,6 +2066,52 @@ function doPost(e) {
             e.target.value = '';
         });
 
+        document.getElementById('customBgFileInput').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > 2.5 * 1024 * 1024) {
+                showToast('2.5MB 이하의 배경 이미지 파일을 선택해주세요.', 'warn');
+                e.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 640, maxH = 320;
+                    let w = img.width, h = img.height;
+                    const ratio = Math.min(maxW / w, maxH / h, 1);
+                    w = Math.max(1, Math.round(w * ratio));
+                    h = Math.max(1, Math.round(h * ratio));
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    currentUser.profile.customBg = { src: dataUrl };
+                    cacheCustomMediaByNick(currentUser.nickname, currentUser.profile);
+                    persistCurrentUser('UPDATE_CUSTOM_BG_IMAGE', { mode: 'image' });
+                    playWoodSound('coin');
+                    openProfileStudioModal();
+                    showToast('🌄 커스텀 프로필 배경 사진이 적용되었습니다!', 'success');
+                };
+                img.onerror = () => showToast('배경 이미지를 불러올 수 없습니다.', 'error');
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        });
+
+        document.getElementById('clearCustomBgBtn').addEventListener('click', () => {
+            currentUser.profile.customBg = null;
+            cacheCustomMediaByNick(currentUser.nickname, currentUser.profile);
+            persistCurrentUser('CLEAR_CUSTOM_BG', {});
+            playWoodSound('move', 0.7);
+            openProfileStudioModal();
+            showToast('기본 프로필 배경으로 복귀했습니다.', 'info');
+        });
+
         document.getElementById('saveCustomTextAvatarBtn').addEventListener('click', () => {
             const text = document.getElementById('customAvatarTextInput').value.trim();
             const bg = document.getElementById('customAvatarBgInput').value;
@@ -2026,7 +2121,7 @@ function doPost(e) {
                 return;
             }
             currentUser.profile.customAvatar = { mode: 'badge', text, bg, fg };
-            cacheCustomAvatarByNick(currentUser.nickname, currentUser.profile);
+            cacheCustomMediaByNick(currentUser.nickname, currentUser.profile);
             persistCurrentUser('UPDATE_CUSTOM_AVATAR_BADGE', { mode: 'badge', text, bg, fg });
             playWoodSound('coin');
             openProfileStudioModal();
@@ -2035,7 +2130,7 @@ function doPost(e) {
 
         document.getElementById('clearCustomAvatarBtn').addEventListener('click', () => {
             currentUser.profile.customAvatar = null;
-            cacheCustomAvatarByNick(currentUser.nickname, currentUser.profile);
+            cacheCustomMediaByNick(currentUser.nickname, currentUser.profile);
             persistCurrentUser('CLEAR_CUSTOM_AVATAR', {});
             playWoodSound('move', 0.7);
             openProfileStudioModal();
@@ -2349,7 +2444,7 @@ function doPost(e) {
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                             <button onclick="joinRoomCode('${r.code}')" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold">입장</button>
-                            ${canDelete ? `<button onclick="deleteLobbyRoom('${r.code}')" type="button" class="px-2 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold">삭제</button>` : ''}
+                            ${canDelete ? `<button onclick="deleteLobbyRoom('${r.code}')" type="button" class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold">삭제</button>` : ''}
                         </div>
                     </div>
                 `;
