@@ -1249,16 +1249,33 @@ function doPost(e) {
         };
 
         const CLIENT_UID = 'cli_' + Math.random().toString(36).slice(2, 9);
-        const channel = new BroadcastChannel('boardgamez_sync_v2');
+        const channel = (() => {
+            try { return new BroadcastChannel('boardgamez_sync_v2'); }
+            catch (e) { return { postMessage: () => {}, onmessage: null }; }
+        })();
+
+        function safeStorageGet(key) {
+            try { return localStorage.getItem(key); }
+            catch (e) { return null; }
+        }
+
+        function safeStorageSet(key, val) {
+            try { localStorage.setItem(key, val); }
+            catch (e) {}
+        }
+
+        function safeStorageRemove(key) {
+            try { localStorage.removeItem(key); }
+            catch (e) {}
+        }
 
         function loadAccountsDB() {
-            try { return JSON.parse(localStorage.getItem('boardgamez_accounts_v1') || '{}'); }
+            try { return JSON.parse(safeStorageGet('boardgamez_accounts_v1') || '{}'); }
             catch (e) { return {}; }
         }
 
         function saveAccountsDB(db) {
-            try { localStorage.setItem('boardgamez_accounts_v1', JSON.stringify(db)); }
-            catch (e) {}
+            safeStorageSet('boardgamez_accounts_v1', JSON.stringify(db));
             channel.postMessage({ type: 'DB_SYNC' });
         }
 
@@ -1283,21 +1300,22 @@ function doPost(e) {
                 dailyClaimedDate: '',
                 gamesPlayedCount: 0,
                 missionClaimed: false,
-                history: []
+                history: [],
+                _updatedAt: Date.now()
             };
         }
 
         function cacheCustomAvatarByNick(nick, profileObj) {
             if (!nick) return;
             try {
-                const cache = JSON.parse(localStorage.getItem('boardgamez_avatar_cache_v1') || '{}');
+                const cache = JSON.parse(safeStorageGet('boardgamez_avatar_cache_v1') || '{}');
                 const k = String(nick).trim().toLowerCase();
                 if (profileObj && profileObj.customAvatar && profileObj.customAvatar.mode === 'image' && profileObj.customAvatar.src) {
                     cache[k] = profileObj.customAvatar;
                 } else {
                     delete cache[k];
                 }
-                localStorage.setItem('boardgamez_avatar_cache_v1', JSON.stringify(cache));
+                safeStorageSet('boardgamez_avatar_cache_v1', JSON.stringify(cache));
             } catch (e) {}
         }
 
@@ -1305,7 +1323,7 @@ function doPost(e) {
             if (!userObj || !userObj.nickname) return;
             userObj.profile = userObj.profile || {};
             try {
-                const cache = JSON.parse(localStorage.getItem('boardgamez_avatar_cache_v1') || '{}');
+                const cache = JSON.parse(safeStorageGet('boardgamez_avatar_cache_v1') || '{}');
                 const cachedImg = cache[String(userObj.nickname).trim().toLowerCase()];
                 if ((!userObj.profile.customAvatar || !userObj.profile.customAvatar.src) && cachedImg && cachedImg.src) {
                     userObj.profile.customAvatar = cachedImg;
@@ -1341,12 +1359,21 @@ function doPost(e) {
                 try { parsedProf = JSON.parse(rawUser.ProfileJson); } catch (e) {}
             }
 
+            const rawOwned = Array.isArray(rawUser.owned) && rawUser.owned.length
+                ? rawUser.owned
+                : (Array.isArray(parsedProf._owned) ? parsedProf._owned : []);
             const mergedProfile = { ...base.profile, ...parsedProf };
-            const owned = Array.isArray(rawUser.owned) && rawUser.owned.length
-                ? Array.from(new Set([...base.owned, ...rawUser.owned]))
+            delete mergedProfile._owned;
+            const owned = rawOwned.length
+                ? Array.from(new Set([...base.owned, ...rawOwned]))
                 : base.owned;
 
             const pwVal = rawUser.password ?? rawUser.PasswordHash ?? '';
+            const updatedAtRaw = rawUser._updatedAt ?? rawUser.UpdatedAt ?? 0;
+            const updatedAtMs = typeof updatedAtRaw === 'number'
+                ? updatedAtRaw
+                : (Date.parse(String(updatedAtRaw || '')) || 0);
+
             return {
                 ...base,
                 nickname: nick,
@@ -1360,12 +1387,14 @@ function doPost(e) {
                 dailyClaimedDate: String(rawUser.dailyClaimedDate || ''),
                 gamesPlayedCount: Number(rawUser.gamesPlayedCount || 0),
                 missionClaimed: Boolean(rawUser.missionClaimed),
-                history: Array.isArray(rawUser.history) ? rawUser.history : []
+                history: Array.isArray(rawUser.history) ? rawUser.history : [],
+                _updatedAt: updatedAtMs
             };
         }
 
         function extractUserFromPayload(data, nickname) {
             if (!data || typeof data !== 'object') return null;
+            if (data.ok === false) return null;
             if (data.user && typeof data.user === 'object') return normalizeRemoteUserRecord(data.user, nickname);
             if (data.data && data.data.user && typeof data.data.user === 'object') return normalizeRemoteUserRecord(data.data.user, nickname);
             if (data.data && typeof data.data === 'object' && (data.data.nickname || data.data.Nickname)) {
@@ -1393,9 +1422,13 @@ function doPost(e) {
                 const sep = base.includes('?') ? '&' : '?';
                 const fullUrl = `${base}${sep}${queryString}&_t=${Date.now()}`;
 
-                fetch(fullUrl, { cache: 'no-store' })
+                const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const fetchTimer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 2500);
+
+                fetch(fullUrl, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
                     .then(r => r.text())
                     .then(txt => {
+                        clearTimeout(fetchTimer);
                         try {
                             const parsed = JSON.parse(txt);
                             resolve(parsed);
@@ -1408,6 +1441,7 @@ function doPost(e) {
                         }
                     })
                     .catch(() => {
+                        clearTimeout(fetchTimer);
                         const cbName = '__bgzCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
                         const script = document.createElement('script');
                         let done = false;
@@ -1417,7 +1451,7 @@ function doPost(e) {
                             try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
                             if (script.parentNode) script.parentNode.removeChild(script);
                         };
-                        const timer = setTimeout(() => { cleanup(); resolve(null); }, 4500);
+                        const timer = setTimeout(() => { cleanup(); resolve(null); }, 2500);
                         window[cbName] = (data) => {
                             clearTimeout(timer);
                             cleanup();
@@ -1435,9 +1469,7 @@ function doPost(e) {
             const cleanNick = String(nickname).trim();
             const endpoints = [
                 `action=getUser&nickname=${encodeURIComponent(cleanNick)}`,
-                `action=getUser&nick=${encodeURIComponent(cleanNick)}`,
-                `action=findUser&nickname=${encodeURIComponent(cleanNick)}`,
-                `action=getUsers&nickname=${encodeURIComponent(cleanNick)}`
+                `action=getUser&nick=${encodeURIComponent(cleanNick)}`
             ];
             for (const q of endpoints) {
                 try {
@@ -1456,11 +1488,12 @@ function doPost(e) {
 
         function persistCurrentUser(actionName = 'SAVE_USER_DATA', extraData = {}) {
             if (!currentUser) return;
+            currentUser._updatedAt = Date.now();
             hydrateUserCustomAvatar(currentUser);
             const db = loadAccountsDB();
             db[currentUser.nickname.toLowerCase()] = currentUser;
             saveAccountsDB(db);
-            localStorage.setItem('boardgamez_active_nick', currentUser.nickname);
+            safeStorageSet('boardgamez_active_nick', currentUser.nickname);
             updateAllProfileAndHeaderUI();
             if (activeMode === 'online' && activeRoom) {
                 if (myRoomSide === 'host') activeRoom.hostProfile = buildProfileSnapshot(currentUser);
@@ -1496,7 +1529,7 @@ function doPost(e) {
                             wins: currentUser.wins,
                             losses: currentUser.losses,
                             equippedTheme: currentUser.equippedTheme,
-                            profile: currentUser.profile
+                            profile: { ...(currentUser.profile || {}), _owned: currentUser.owned || [] }
                         } : null,
                         data: extraData
                     })
@@ -1519,13 +1552,20 @@ function doPost(e) {
             if (isRegisteredUser) {
                 const remote = await fetchRemoteUserFromSheet(currentUser.nickname);
                 if (remote) {
-                    currentUser.gold = Number(remote.gold ?? currentUser.gold);
-                    currentUser.wins = Number(remote.wins ?? currentUser.wins);
-                    currentUser.losses = Number(remote.losses ?? currentUser.losses);
-                    if (remote.password) currentUser.password = remote.password;
-                    if (remote.equippedTheme) currentUser.equippedTheme = remote.equippedTheme;
-                    if (remote.profile && Object.keys(remote.profile).length) {
-                        currentUser.profile = { ...currentUser.profile, ...remote.profile };
+                    const localUpdated = Number(currentUser._updatedAt || 0);
+                    const remoteUpdated = Number(remote._updatedAt || 0);
+                    if (!localUpdated || remoteUpdated >= localUpdated) {
+                        currentUser.gold = Number(remote.gold ?? currentUser.gold);
+                        currentUser.wins = Number(remote.wins ?? currentUser.wins);
+                        currentUser.losses = Number(remote.losses ?? currentUser.losses);
+                        if (remote.password) currentUser.password = remote.password;
+                        if (remote.equippedTheme) currentUser.equippedTheme = remote.equippedTheme;
+                        if (Array.isArray(remote.owned) && remote.owned.length) {
+                            currentUser.owned = Array.from(new Set([...(currentUser.owned || []), ...remote.owned]));
+                        }
+                        if (remote.profile && Object.keys(remote.profile).length) {
+                            currentUser.profile = { ...currentUser.profile, ...remote.profile };
+                        }
                     }
                     hydrateUserCustomAvatar(currentUser);
                     const db = loadAccountsDB();
@@ -1549,6 +1589,7 @@ function doPost(e) {
             document.getElementById('authCurrentUserBadge').textContent = currentUser ? currentUser.nickname : '비로그인';
             switchAuthMode('login');
             document.getElementById('authModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('authNickInput').focus(), 30);
         }
 
         function switchAuthMode(mode) {
@@ -1566,6 +1607,18 @@ function doPost(e) {
                 document.getElementById('authSubmitBtn').textContent = '중복 확인 후 새 닉네임 등록';
             }
         }
+
+        ['authNickInput', 'authPwInput'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('keydown', (ev) => {
+                    if (ev.key === 'Enter') {
+                        ev.preventDefault();
+                        document.getElementById('authSubmitBtn').click();
+                    }
+                });
+            }
+        });
 
         document.getElementById('authSubmitBtn').addEventListener('click', async () => {
             const nick = document.getElementById('authNickInput').value.trim();
@@ -1605,7 +1658,7 @@ function doPost(e) {
                     db[key] = newAcc;
                     saveAccountsDB(db);
                     currentUser = newAcc;
-                    localStorage.setItem('boardgamez_active_nick', newAcc.nickname);
+                    safeStorageSet('boardgamez_active_nick', newAcc.nickname);
                     document.getElementById('authModal').classList.add('hidden');
                     applyThemeClass(currentUser.equippedTheme);
                     updateAllProfileAndHeaderUI();
@@ -1629,6 +1682,9 @@ function doPost(e) {
                             losses: Number(remoteUser.losses ?? localCandidate?.losses ?? 0),
                             equippedTheme: remoteUser.equippedTheme || localCandidate?.equippedTheme || 'theme-wood',
                             password: remoteUser.password || localCandidate?.password || '',
+                            owned: Array.isArray(remoteUser.owned) && remoteUser.owned.length
+                                ? Array.from(new Set([...(localCandidate?.owned || []), ...remoteUser.owned]))
+                                : (localCandidate?.owned || createDefaultUserRecord(nick, pw).owned),
                             profile: {
                                 ...createDefaultUserRecord(nick, pw).profile,
                                 ...(localCandidate?.profile || {}),
@@ -1644,11 +1700,12 @@ function doPost(e) {
                     }
 
                     candidate.password = pw;
+                    candidate._updatedAt = Date.now();
                     hydrateUserCustomAvatar(candidate);
                     db[key] = candidate;
                     saveAccountsDB(db);
                     currentUser = candidate;
-                    localStorage.setItem('boardgamez_active_nick', currentUser.nickname);
+                    safeStorageSet('boardgamez_active_nick', currentUser.nickname);
                     document.getElementById('authModal').classList.add('hidden');
                     applyThemeClass(currentUser.equippedTheme);
                     updateAllProfileAndHeaderUI();
@@ -1664,7 +1721,7 @@ function doPost(e) {
         function logoutCurrentUser() {
             const guest = createDefaultUserRecord('게스트_' + Math.floor(100 + Math.random() * 899), '');
             currentUser = guest;
-            localStorage.removeItem('boardgamez_active_nick');
+            safeStorageRemove('boardgamez_active_nick');
             document.getElementById('authModal').classList.add('hidden');
             applyThemeClass('theme-wood');
             updateAllProfileAndHeaderUI();
@@ -1725,7 +1782,7 @@ function doPost(e) {
             currentUser.nickname = newNick;
             db[newKey] = currentUser;
             saveAccountsDB(db);
-            localStorage.setItem('boardgamez_active_nick', newNick);
+            safeStorageSet('boardgamez_active_nick', newNick);
             document.getElementById('settingsNewNickInput').value = '';
             refreshAccountSettingsSummary();
             updateAllProfileAndHeaderUI();
@@ -1786,7 +1843,7 @@ function doPost(e) {
                 delete db[key];
                 saveAccountsDB(db);
             }
-            localStorage.removeItem('boardgamez_active_nick');
+            safeStorageRemove('boardgamez_active_nick');
             pushToAppSheet('DELETE_ACCOUNT', { nickname: deletedNick });
             document.getElementById('settingsConfirmDeleteRow').classList.add('hidden');
             document.getElementById('accountSettingsModal').classList.add('hidden');
@@ -2245,13 +2302,12 @@ function doPost(e) {
         }
 
         function loadRoomsMap() {
-            try { return JSON.parse(localStorage.getItem('boardgamez_rooms_v1') || '{}'); }
+            try { return JSON.parse(safeStorageGet('boardgamez_rooms_v1') || '{}'); }
             catch (e) { return {}; }
         }
 
         function saveRoomsMap(m) {
-            try { localStorage.setItem('boardgamez_rooms_v1', JSON.stringify(m)); }
-            catch (e) {}
+            safeStorageSet('boardgamez_rooms_v1', JSON.stringify(m));
             channel.postMessage({ type: 'ROOMS_SYNC' });
         }
 
@@ -2289,7 +2345,7 @@ function doPost(e) {
                             merged[k] = loc;
                         }
                     });
-                    try { localStorage.setItem('boardgamez_rooms_v1', JSON.stringify(merged)); } catch (e) {}
+                    safeStorageSet('boardgamez_rooms_v1', JSON.stringify(merged));
                     renderLobbyRooms();
 
                     if (activeRoom && merged[activeRoom.code]) {
@@ -2531,7 +2587,7 @@ function doPost(e) {
         }
 
         function getChatMessages() {
-            try { return JSON.parse(localStorage.getItem('boardgamez_chat_v1') || '[]'); }
+            try { return JSON.parse(safeStorageGet('boardgamez_chat_v1') || '[]'); }
             catch (e) { return []; }
         }
         function renderLobbyChat() {
@@ -2550,7 +2606,7 @@ function doPost(e) {
             if (!txt) return;
             const msgs = getChatMessages();
             msgs.push({ nick: currentUser.nickname, text: txt });
-            try { localStorage.setItem('boardgamez_chat_v1', JSON.stringify(msgs.slice(-40))); } catch (e) {}
+            safeStorageSet('boardgamez_chat_v1', JSON.stringify(msgs.slice(-40)));
             inp.value = '';
             channel.postMessage({ type: 'CHAT_SYNC' });
             renderLobbyChat();
@@ -3598,7 +3654,7 @@ function doPost(e) {
         document.getElementById('brandHomeBtn').addEventListener('click', () => switchView('lobby'));
 
         window.onload = () => {
-            const savedNick = localStorage.getItem('boardgamez_active_nick');
+            const savedNick = safeStorageGet('boardgamez_active_nick');
             const db = loadAccountsDB();
             if (savedNick && db[savedNick.toLowerCase()]) {
                 currentUser = db[savedNick.toLowerCase()];
