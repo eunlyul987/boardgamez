@@ -1087,7 +1087,8 @@ function getUserFromSheet_(nickname) {
         wins: Number(rows[i][4] || 0),
         losses: Number(rows[i][5] || 0),
         equippedTheme: String(rows[i][6] || "theme-wood"),
-        profile: prof
+        profile: prof,
+        _updatedAt: rows[i][0] ? (Date.parse(String(rows[i][0])) || 0) : 0
       };
     }
   }
@@ -1106,7 +1107,7 @@ function doGet(e) {
     return jsonResponse({ ok: true, moves: getRoomMovesFromSheet_(code, afterSeq) }, cb);
   }
   if (action === "getUser") {
-    const nickname = (e && e.parameter && e.parameter.nickname) ? String(e.parameter.nickname) : "";
+    const nickname = (e && e.parameter && (e.parameter.nickname || e.parameter.nick)) ? String(e.parameter.nickname || e.parameter.nick) : "";
     return jsonResponse({ ok: true, user: getUserFromSheet_(nickname) }, cb);
   }
   return jsonResponse({ ok: true, service: "BOARDGAMEZ_APPSHEET_BRIDGE", timestamp: new Date().toISOString() }, cb);
@@ -1140,7 +1141,7 @@ function doPost(e) {
       const rows = usersSheet.getDataRange().getValues();
       let foundRow = -1;
       for (let i = 1; i < rows.length; i++) {
-        if (String(rows[i][1]).toLowerCase() === nick.toLowerCase()) {
+        if (String(rows[i][1]).trim().toLowerCase() === nick.toLowerCase()) {
           foundRow = i + 1;
           break;
         }
@@ -1281,8 +1282,8 @@ function doPost(e) {
 
         function createDefaultUserRecord(nickname, password = '') {
             return {
-                nickname,
-                password,
+                nickname: String(nickname || '').trim(),
+                password: String(password || ''),
                 gold: 1000,
                 wins: 0,
                 losses: 0,
@@ -1415,15 +1416,15 @@ function doPost(e) {
             return Boolean(APPSHEET_WEBHOOK_URL && APPSHEET_WEBHOOK_URL.trim() !== '');
         }
 
-        function fetchJsonFromSheet(queryString) {
+        function fetchJsonFromSheetOnce(queryString, timeoutMs = 6000) {
             return new Promise((resolve) => {
-                if (!hasRemoteSheetSync()) { resolve(null); return; }
+                if (!hasRemoteSheetSync()) { resolve({ ok: false, networkError: true, data: null }); return; }
                 const base = APPSHEET_WEBHOOK_URL.trim();
                 const sep = base.includes('?') ? '&' : '?';
                 const fullUrl = `${base}${sep}${queryString}&_t=${Date.now()}`;
 
                 const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-                const fetchTimer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 2500);
+                const fetchTimer = setTimeout(() => { if (ctrl) ctrl.abort(); }, timeoutMs);
 
                 fetch(fullUrl, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
                     .then(r => r.text())
@@ -1431,13 +1432,13 @@ function doPost(e) {
                         clearTimeout(fetchTimer);
                         try {
                             const parsed = JSON.parse(txt);
-                            resolve(parsed);
+                            resolve({ ok: true, networkError: false, data: parsed });
                         } catch (e) {
                             const m = txt.match(/^[a-zA-Z0-9_.$]+\(([\s\S]*)\);?\s*$/);
                             if (m) {
-                                try { resolve(JSON.parse(m[1])); return; } catch (err) {}
+                                try { resolve({ ok: true, networkError: false, data: JSON.parse(m[1]) }); return; } catch (err) {}
                             }
-                            resolve(null);
+                            resolve({ ok: false, networkError: true, data: null });
                         }
                     })
                     .catch(() => {
@@ -1451,36 +1452,52 @@ function doPost(e) {
                             try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
                             if (script.parentNode) script.parentNode.removeChild(script);
                         };
-                        const timer = setTimeout(() => { cleanup(); resolve(null); }, 2500);
+                        const timer = setTimeout(() => { cleanup(); resolve({ ok: false, networkError: true, data: null }); }, timeoutMs);
                         window[cbName] = (data) => {
                             clearTimeout(timer);
                             cleanup();
-                            resolve(data);
+                            resolve({ ok: true, networkError: false, data });
                         };
                         script.src = `${fullUrl}&callback=${encodeURIComponent(cbName)}`;
-                        script.onerror = () => { clearTimeout(timer); cleanup(); resolve(null); };
+                        script.onerror = () => { clearTimeout(timer); cleanup(); resolve({ ok: false, networkError: true, data: null }); };
                         document.head.appendChild(script);
                     });
             });
         }
 
-        async function fetchRemoteUserFromSheet(nickname) {
-            if (!hasRemoteSheetSync() || !nickname) return null;
+        async function fetchJsonFromSheet(queryString) {
+            const first = await fetchJsonFromSheetOnce(queryString, 6000);
+            if (first.ok && first.data) return first.data;
+            const second = await fetchJsonFromSheetOnce(queryString, 6000);
+            return second.ok ? second.data : null;
+        }
+
+        async function lookupRemoteUserWithStatus(nickname) {
+            if (!hasRemoteSheetSync() || !nickname) {
+                return { user: null, queried: false };
+            }
             const cleanNick = String(nickname).trim();
             const endpoints = [
                 `action=getUser&nickname=${encodeURIComponent(cleanNick)}`,
                 `action=getUser&nick=${encodeURIComponent(cleanNick)}`
             ];
+            let anyResponse = false;
             for (const q of endpoints) {
-                try {
-                    const data = await fetchJsonFromSheet(q);
-                    const found = extractUserFromPayload(data, cleanNick);
+                const res = await fetchJsonFromSheetOnce(q, 6000);
+                if (res.ok && res.data) {
+                    anyResponse = true;
+                    const found = extractUserFromPayload(res.data, cleanNick);
                     if (found && String(found.nickname).trim().toLowerCase() === cleanNick.toLowerCase()) {
-                        return found;
+                        return { user: found, queried: true };
                     }
-                } catch (err) {}
+                }
             }
-            return null;
+            return { user: null, queried: anyResponse };
+        }
+
+        async function fetchRemoteUserFromSheet(nickname) {
+            const out = await lookupRemoteUserWithStatus(nickname);
+            return out.user;
         }
 
         let currentUser = null;
@@ -1488,6 +1505,7 @@ function doPost(e) {
 
         function persistCurrentUser(actionName = 'SAVE_USER_DATA', extraData = {}) {
             if (!currentUser) return;
+            currentUser.nickname = String(currentUser.nickname || '').trim();
             currentUser._updatedAt = Date.now();
             hydrateUserCustomAvatar(currentUser);
             const db = loadAccountsDB();
@@ -1550,7 +1568,7 @@ function doPost(e) {
             }
             const isRegisteredUser = Boolean(currentUser && currentUser.nickname && !currentUser.nickname.startsWith('게스트_'));
             if (isRegisteredUser) {
-                const remote = await fetchRemoteUserFromSheet(currentUser.nickname);
+                const { user: remote } = await lookupRemoteUserWithStatus(currentUser.nickname);
                 if (remote) {
                     const localUpdated = Number(currentUser._updatedAt || 0);
                     const remoteUpdated = Number(remote._updatedAt || 0);
@@ -1645,7 +1663,7 @@ function doPost(e) {
             try {
                 const db = loadAccountsDB();
                 const key = nick.toLowerCase();
-                const remoteUser = await fetchRemoteUserFromSheet(nick);
+                const { user: remoteUser, queried: remoteQueried } = await lookupRemoteUserWithStatus(nick);
 
                 if (authMode === 'register') {
                     if (db[key] || remoteUser) {
@@ -1667,13 +1685,20 @@ function doPost(e) {
                 } else {
                     const localCandidate = db[key] || null;
                     if (!localCandidate && !remoteUser) {
-                        errEl.textContent = '존재하지 않는 닉네임입니다. [새 닉네임 등록] 탭에서 먼저 등록해주세요.';
+                        errEl.textContent = remoteQueried
+                            ? '존재하지 않는 닉네임입니다. [새 닉네임 등록] 탭에서 먼저 등록해주세요.'
+                            : '서버 조회 응답이 지연되고 있습니다. 잠시 후 다시 시도하거나 [새 닉네임 등록]을 확인해주세요.';
                         errEl.classList.remove('hidden');
                         return;
                     }
 
+                    const defaultAcc = createDefaultUserRecord(
+                        remoteUser?.nickname || localCandidate?.nickname || nick,
+                        localCandidate?.password || remoteUser?.password || pw
+                    );
+
                     const candidate = {
-                        ...createDefaultUserRecord(remoteUser?.nickname || localCandidate?.nickname || nick, localCandidate?.password || remoteUser?.password || pw),
+                        ...defaultAcc,
                         ...(localCandidate || {}),
                         ...(remoteUser ? {
                             nickname: remoteUser.nickname || localCandidate?.nickname || nick,
@@ -1684,9 +1709,9 @@ function doPost(e) {
                             password: remoteUser.password || localCandidate?.password || '',
                             owned: Array.isArray(remoteUser.owned) && remoteUser.owned.length
                                 ? Array.from(new Set([...(localCandidate?.owned || []), ...remoteUser.owned]))
-                                : (localCandidate?.owned || createDefaultUserRecord(nick, pw).owned),
+                                : (localCandidate?.owned || defaultAcc.owned),
                             profile: {
-                                ...createDefaultUserRecord(nick, pw).profile,
+                                ...defaultAcc.profile,
                                 ...(localCandidate?.profile || {}),
                                 ...(remoteUser.profile && Object.keys(remoteUser.profile).length ? remoteUser.profile : {})
                             }
@@ -3654,7 +3679,7 @@ function doPost(e) {
         document.getElementById('brandHomeBtn').addEventListener('click', () => switchView('lobby'));
 
         window.onload = () => {
-            const savedNick = safeStorageGet('boardgamez_active_nick');
+            const savedNick = (safeStorageGet('boardgamez_active_nick') || '').trim();
             const db = loadAccountsDB();
             if (savedNick && db[savedNick.toLowerCase()]) {
                 currentUser = db[savedNick.toLowerCase()];
