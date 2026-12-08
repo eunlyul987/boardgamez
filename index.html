@@ -517,7 +517,7 @@
             <div class="lg:col-span-4 themed-card rounded-2xl p-3.5 shadow border border-amber-500/25">
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="font-black text-xs sm:text-sm">🏮 대기 중인 방</h3>
-                    <button onclick="renderLobbyRooms()" class="text-[11px] font-bold text-amber-500">새로고침</button>
+                    <button onclick="fetchRemoteRoomsFromSheet(); renderLobbyRooms();" class="text-[11px] font-bold text-amber-500">새로고침</button>
                 </div>
                 <div id="lobbyRoomsList" class="space-y-1.5 max-h-[150px] overflow-y-auto text-xs"></div>
             </div>
@@ -962,7 +962,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-black text-indigo-200">통합 Google Apps Script (getUser · Rooms · RoomMoves · Users 지원)</span>
+                    <span class="font-black text-indigo-200">통합 Google Apps Script (getUser · Rooms · RoomMoves · Users · JSONP 지원)</span>
                     <div class="flex gap-2">
                         <button onclick="testAppSheetPing()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold">연동 테스트 전송</button>
                         <button onclick="copyAppsScriptCode()" class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black shadow">📋 앱 시트 코드 복사</button>
@@ -987,9 +987,15 @@ function getOrCreateSheet(name, headers) {
   return sheet;
 }
 
-function jsonResponse(obj) {
+function jsonResponse(obj, callbackName) {
+  const jsonStr = JSON.stringify(obj);
+  if (callbackName && /^[a-zA-Z0-9_.$]+$/.test(callbackName)) {
+    return ContentService
+      .createTextOutput(callbackName + "(" + jsonStr + ");")
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
   return ContentService
-    .createTextOutput(JSON.stringify(obj))
+    .createTextOutput(jsonStr)
     .setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -1090,19 +1096,20 @@ function getUserFromSheet_(nickname) {
 
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : "";
+  const cb = (e && e.parameter && e.parameter.callback) ? String(e.parameter.callback) : "";
   if (action === "getRooms") {
-    return jsonResponse({ ok: true, rooms: getActiveRoomsFromSheet_() });
+    return jsonResponse({ ok: true, rooms: getActiveRoomsFromSheet_() }, cb);
   }
   if (action === "getRoomMoves") {
     const code = (e && e.parameter && e.parameter.code) ? String(e.parameter.code) : "";
     const afterSeq = (e && e.parameter && e.parameter.afterSeq) ? Number(e.parameter.afterSeq) : 0;
-    return jsonResponse({ ok: true, moves: getRoomMovesFromSheet_(code, afterSeq) });
+    return jsonResponse({ ok: true, moves: getRoomMovesFromSheet_(code, afterSeq) }, cb);
   }
   if (action === "getUser") {
     const nickname = (e && e.parameter && e.parameter.nickname) ? String(e.parameter.nickname) : "";
-    return jsonResponse({ ok: true, user: getUserFromSheet_(nickname) });
+    return jsonResponse({ ok: true, user: getUserFromSheet_(nickname) }, cb);
   }
-  return jsonResponse({ ok: true, service: "BOARDGAMEZ_APPSHEET_BRIDGE", timestamp: new Date().toISOString() });
+  return jsonResponse({ ok: true, service: "BOARDGAMEZ_APPSHEET_BRIDGE", timestamp: new Date().toISOString() }, cb);
 }
 
 function doPost(e) {
@@ -1375,6 +1382,54 @@ function doPost(e) {
             return null;
         }
 
+        function hasRemoteSheetSync() {
+            return Boolean(APPSHEET_WEBHOOK_URL && APPSHEET_WEBHOOK_URL.trim() !== '');
+        }
+
+        function fetchJsonFromSheet(queryString) {
+            return new Promise((resolve) => {
+                if (!hasRemoteSheetSync()) { resolve(null); return; }
+                const base = APPSHEET_WEBHOOK_URL.trim();
+                const sep = base.includes('?') ? '&' : '?';
+                const fullUrl = `${base}${sep}${queryString}&_t=${Date.now()}`;
+
+                fetch(fullUrl, { cache: 'no-store' })
+                    .then(r => r.text())
+                    .then(txt => {
+                        try {
+                            const parsed = JSON.parse(txt);
+                            resolve(parsed);
+                        } catch (e) {
+                            const m = txt.match(/^[a-zA-Z0-9_.$]+\(([\s\S]*)\);?\s*$/);
+                            if (m) {
+                                try { resolve(JSON.parse(m[1])); return; } catch (err) {}
+                            }
+                            resolve(null);
+                        }
+                    })
+                    .catch(() => {
+                        const cbName = '__bgzCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+                        const script = document.createElement('script');
+                        let done = false;
+                        const cleanup = () => {
+                            if (done) return;
+                            done = true;
+                            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+                            if (script.parentNode) script.parentNode.removeChild(script);
+                        };
+                        const timer = setTimeout(() => { cleanup(); resolve(null); }, 4500);
+                        window[cbName] = (data) => {
+                            clearTimeout(timer);
+                            cleanup();
+                            resolve(data);
+                        };
+                        script.src = `${fullUrl}&callback=${encodeURIComponent(cbName)}`;
+                        script.onerror = () => { clearTimeout(timer); cleanup(); resolve(null); };
+                        document.head.appendChild(script);
+                    });
+            });
+        }
+
         async function fetchRemoteUserFromSheet(nickname) {
             if (!hasRemoteSheetSync() || !nickname) return null;
             const cleanNick = String(nickname).trim();
@@ -1386,11 +1441,7 @@ function doPost(e) {
             ];
             for (const q of endpoints) {
                 try {
-                    const sep = APPSHEET_WEBHOOK_URL.includes('?') ? '&' : '?';
-                    const res = await fetch(`${APPSHEET_WEBHOOK_URL.trim()}${sep}${q}&_t=${Date.now()}`, { cache: 'no-store' });
-                    const text = await res.text();
-                    let data = null;
-                    try { data = JSON.parse(text); } catch (e) { continue; }
+                    const data = await fetchJsonFromSheet(q);
                     const found = extractUserFromPayload(data, cleanNick);
                     if (found && String(found.nickname).trim().toLowerCase() === cleanNick.toLowerCase()) {
                         return found;
@@ -1414,6 +1465,7 @@ function doPost(e) {
             if (activeMode === 'online' && activeRoom) {
                 if (myRoomSide === 'host') activeRoom.hostProfile = buildProfileSnapshot(currentUser);
                 else if (myRoomSide === 'guest') activeRoom.guestProfile = buildProfileSnapshot(currentUser);
+                activeRoom.updatedAt = Date.now();
                 renderGamePlayersPanel();
                 syncRoomStateToSheet(activeRoom);
             }
@@ -2207,10 +2259,6 @@ function doPost(e) {
         let seenRemoteMoveKeys = new Set();
         let crossDevicePollTimer = null;
 
-        function hasRemoteSheetSync() {
-            return Boolean(APPSHEET_WEBHOOK_URL && APPSHEET_WEBHOOK_URL.trim() !== '');
-        }
-
         async function syncRoomStateToSheet(room) {
             if (!room || !hasRemoteSheetSync()) return;
             await pushToAppSheet('SAVE_ROOM', { room });
@@ -2224,9 +2272,7 @@ function doPost(e) {
         async function fetchRemoteRoomsFromSheet() {
             if (!hasRemoteSheetSync()) return;
             try {
-                const sep = APPSHEET_WEBHOOK_URL.includes('?') ? '&' : '?';
-                const res = await fetch(`${APPSHEET_WEBHOOK_URL.trim()}${sep}action=getRooms&_t=${Date.now()}`, { cache: 'no-store' });
-                const data = await res.json();
+                const data = await fetchJsonFromSheet('action=getRooms');
                 if (data && data.ok && data.rooms && typeof data.rooms === 'object') {
                     const localMap = loadRoomsMap();
                     const merged = {};
@@ -2235,8 +2281,12 @@ function doPost(e) {
                         if (r && r.code && !r.deleted) merged[r.code.toUpperCase()] = r;
                     });
                     Object.keys(localMap).forEach(k => {
-                        if (!merged[k] && localMap[k] && !localMap[k]._syncedDeleted) {
-                            merged[k] = localMap[k];
+                        const loc = localMap[k];
+                        if (!loc || loc._syncedDeleted) return;
+                        if (!merged[k]) {
+                            merged[k] = loc;
+                        } else if (Number(loc.updatedAt || 0) > Number(merged[k].updatedAt || 0)) {
+                            merged[k] = loc;
                         }
                     });
                     try { localStorage.setItem('boardgamez_rooms_v1', JSON.stringify(merged)); } catch (e) {}
@@ -2244,6 +2294,9 @@ function doPost(e) {
 
                     if (activeRoom && merged[activeRoom.code]) {
                         const fresh = merged[activeRoom.code];
+                        if (Number(activeRoom.updatedAt || 0) > Number(fresh.updatedAt || 0)) {
+                            return;
+                        }
                         const changed = JSON.stringify(fresh) !== JSON.stringify(activeRoom);
                         activeRoom = fresh;
                         if (activeRoom.started && !document.getElementById('waitingView').classList.contains('hidden')) {
@@ -2255,10 +2308,12 @@ function doPost(e) {
                             renderGamePlayersPanel();
                         }
                     } else if (activeRoom && !merged[activeRoom.code] && !document.getElementById('waitingView').classList.contains('hidden')) {
-                        activeRoom = null;
-                        myRoomSide = null;
-                        switchView('lobby');
-                        showToast('방장이 방을 삭제하여 로비로 이동했습니다.', 'info');
+                        if (Date.now() - Number(activeRoom.updatedAt || 0) > 6000) {
+                            activeRoom = null;
+                            myRoomSide = null;
+                            switchView('lobby');
+                            showToast('방장이 방을 삭제하여 로비로 이동했습니다.', 'info');
+                        }
                     }
                 }
             } catch (err) {}
@@ -2267,9 +2322,7 @@ function doPost(e) {
         async function fetchRemoteRoomMovesFromSheet() {
             if (!hasRemoteSheetSync() || !activeRoom || activeMode !== 'online') return;
             try {
-                const sep = APPSHEET_WEBHOOK_URL.includes('?') ? '&' : '?';
-                const res = await fetch(`${APPSHEET_WEBHOOK_URL.trim()}${sep}action=getRoomMoves&code=${encodeURIComponent(activeRoom.code)}&afterSeq=${remoteMoveSeq}&_t=${Date.now()}`, { cache: 'no-store' });
-                const data = await res.json();
+                const data = await fetchJsonFromSheet(`action=getRoomMoves&code=${encodeURIComponent(activeRoom.code)}&afterSeq=${remoteMoveSeq}`);
                 if (data && data.ok && Array.isArray(data.moves)) {
                     data.moves.sort((a, b) => Number(a.seq) - Number(b.seq));
                     for (const item of data.moves) {
