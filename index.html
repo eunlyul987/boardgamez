@@ -170,10 +170,8 @@
     </style>
 </head>
 <body class="theme-wood min-h-screen flex flex-col">
-    <!-- 토스트 알림 -->
     <div id="toastBox" class="fixed top-16 right-4 z-[70] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
 
-    <!-- 상단 헤더 -->
     <header class="sticky top-0 z-30 bg-stone-950/90 backdrop-blur border-b border-amber-500/30 px-3 sm:px-6 py-2.5">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3">
@@ -203,9 +201,7 @@
         </div>
     </header>
 
-    <!-- 메인 컨테이너 -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
-        <!-- VIEW 1: 로비 -->
         <section id="lobbyView" class="space-y-5">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <div id="lobbyProfileCard" class="lg:col-span-7 pbg-default border-style-none rounded-2xl p-3.5 sm:p-4 text-white shadow-lg flex items-center justify-between gap-3 relative overflow-hidden">
@@ -235,9 +231,7 @@
                 </div>
             </div>
 
-            <!-- 5종 게임 카드 -->
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                <!-- 쇼기 -->
                 <div class="bg-stone-900/90 border border-amber-500/30 rounded-2xl p-4 flex flex-col justify-between gap-3">
                     <div>
                         <div class="font-black text-base text-amber-300">🏯 쇼기 (9×9)</div>
@@ -251,7 +245,6 @@
                     </div>
                 </div>
 
-                <!-- 바둑 9x9 & 13x13 -->
                 <div class="bg-stone-900/90 border border-amber-500/30 rounded-2xl p-4 flex flex-col justify-between gap-3">
                     <div>
                         <div class="font-black text-base text-amber-300">⚫ 바둑 (9×9 / 13×13)</div>
@@ -265,7 +258,6 @@
                     </div>
                 </div>
 
-                <!-- 오목 -->
                 <div class="bg-stone-900/90 border border-amber-500/30 rounded-2xl p-4 flex flex-col justify-between gap-3">
                     <div>
                         <div class="font-black text-base text-amber-300">⚪ 오목 (15×15)</div>
@@ -279,7 +271,6 @@
                     </div>
                 </div>
 
-                <!-- 체스 -->
                 <div class="bg-stone-900/90 border border-amber-500/30 rounded-2xl p-4 flex flex-col justify-between gap-3">
                     <div>
                         <div class="font-black text-base text-amber-300">♛ 체스 (8×8)</div>
@@ -293,7 +284,6 @@
                     </div>
                 </div>
 
-                <!-- 알까기 -->
                 <div class="bg-stone-900/90 border border-amber-500/30 rounded-2xl p-4 flex flex-col justify-between gap-3">
                     <div>
                         <div class="font-black text-base text-amber-300">🎯 알까기 (2D 물리)</div>
@@ -306,7 +296,6 @@
                     </div>
                 </div>
 
-                <!-- 로비 채팅 & 기록 -->
                 <div class="bg-stone-900/90 border border-amber-500/30 rounded-2xl p-4 flex flex-col justify-between gap-3">
                     <div class="space-y-2">
                         <div class="font-black text-xs text-amber-300">💬 로비 채팅</div>
@@ -331,7 +320,6 @@
             </div>
         </section>
 
-        <!-- VIEW 2: 온라인 대기실 -->
         <section id="waitingView" class="hidden max-w-xl mx-auto bg-stone-900/95 border-2 border-amber-500/50 rounded-3xl p-5 sm:p-6 space-y-5 shadow-2xl">
             <div class="flex items-center justify-between">
                 <div>
@@ -369,7 +357,6 @@
             </div>
         </section>
 
-        <!-- VIEW 3: 대국 화면 -->
         <section id="gameView" class="hidden space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-900/90 border border-amber-500/30 rounded-2xl px-4 py-3">
                 <div>
@@ -387,7 +374,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                <!-- 좌측 플레이어 & 쇼기 손패 -->
                 <div class="lg:col-span-3 space-y-3">
                     <div class="p-3 rounded-2xl bg-stone-900/90 border border-stone-700 space-y-2">
                         <div class="flex items-center gap-2.5">
@@ -419,13 +405,11 @@
                     </div>
                 </div>
 
-                <!-- 중앙 보드 / 알까기 캔버스 -->
                 <div class="lg:col-span-6 flex flex-col items-center">
                     <div class="w-full max-w-[540px] aspect-square relative">
                         <div id="gridStage" class="w-full h-full"></div>
                         <canvas id="alkkagiStageCanvas" class="hidden w-full h-full rounded-2xl border-2 border-amber-500/40 touch-none"></canvas>
 
-                        <!-- 쇼기 승격 선택 -->
                         <div id="shogiPromoBox" class="hidden absolute inset-0 bg-black/75 rounded-2xl flex items-center justify-center p-4 z-30">
                             <div class="bg-stone-900 border-2 border-amber-400 rounded-2xl p-4 text-center space-y-3 max-w-xs w-full">
                                 <div class="font-black text-sm text-amber-300">말을 승격(成)하시겠습니까?</div>
@@ -440,7 +424,6 @@
                             </div>
                         </div>
 
-                        <!-- 체스 프로모션 선택 -->
                         <div id="chessPromoBox" class="hidden absolute inset-0 bg-black/75 rounded-2xl flex items-center justify-center p-4 z-30">
                             <div class="bg-stone-900 border-2 border-amber-400 rounded-2xl p-4 text-center space-y-3 max-w-xs w-full">
                                 <div class="font-black text-sm text-amber-300">승진할 기물을 선택하세요</div>
@@ -453,7 +436,6 @@
                             </div>
                         </div>
 
-                        <!-- 대국 종료 결과 -->
                         <div id="matchEndBox" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm rounded-2xl flex items-center justify-center p-4 z-40">
                             <div class="bg-stone-900 border-2 border-amber-400 rounded-3xl p-5 text-center space-y-3 max-w-sm w-full shadow-2xl">
                                 <div id="endIcon" class="text-4xl">🏆</div>
@@ -470,7 +452,6 @@
                     </div>
                 </div>
 
-                <!-- 우측 기보 -->
                 <div class="lg:col-span-3 bg-stone-900/90 border border-stone-700 rounded-2xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="font-black text-xs text-amber-300">📝 착수 기록</span>
@@ -482,7 +463,6 @@
         </section>
     </main>
 
-    <!-- MODAL 1: 로그인 / 회원가입 -->
     <div id="authModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-stone-900 text-amber-50 border-2 border-amber-500/60 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -504,7 +484,6 @@
         </div>
     </div>
 
-    <!-- MODAL 2: 계정 설정 -->
     <div id="accountSettingsModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-stone-900 text-amber-50 border-2 border-amber-500/60 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 text-xs">
             <div class="flex items-center justify-between">
@@ -541,7 +520,6 @@
         </div>
     </div>
 
-    <!-- MODAL 3: 골드 상점 & 테마 모달 -->
     <div id="shopModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
         <div class="bg-stone-900 text-amber-50 border-2 border-amber-500/60 rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="px-5 py-3.5 bg-stone-950 border-b border-stone-800 flex items-center justify-between">
@@ -573,7 +551,6 @@
         </div>
     </div>
 
-    <!-- MODAL 4: 프로필 꾸미기 -->
     <div id="profileStudioModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
         <div class="bg-stone-900 text-amber-50 border-2 border-amber-500/60 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="px-5 py-3.5 bg-stone-950 border-b border-stone-800 flex items-center justify-between">
@@ -685,7 +662,6 @@
         </div>
     </div>
 
-    <!-- MODAL 5: 출석·미션 & 규칙 -->
     <div id="perksModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-stone-900 text-amber-50 border-2 border-amber-500/60 rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -712,7 +688,6 @@
         </div>
     </div>
 
-    <!-- MODAL 6: 개발자 전용 탭 -->
     <div id="devGateModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-stone-950 text-indigo-100 border-2 border-indigo-500/70 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -1364,11 +1339,14 @@ function doPost(e) {
             });
         }
 
-        async function fetchJsonFromSheet(queryString) {
-            const first = await fetchJsonFromSheetOnce(queryString, 7000);
+        async function fetchJsonFromSheet(queryString, timeoutMs = 4500, retries = 1) {
+            const first = await fetchJsonFromSheetOnce(queryString, timeoutMs);
             if (first.ok && first.data) return first.data;
-            const second = await fetchJsonFromSheetOnce(queryString, 7000);
-            return second.ok ? second.data : null;
+            for (let i = 0; i < retries; i++) {
+                const retryRes = await fetchJsonFromSheetOnce(queryString, timeoutMs);
+                if (retryRes.ok && retryRes.data) return retryRes.data;
+            }
+            return null;
         }
 
         async function lookupRemoteUserWithStatus(nickname) {
@@ -2396,10 +2374,40 @@ function doPost(e) {
             await pushToAppSheet('DELETE_ROOM', { code });
         }
 
+        function mergeRoomSnapshots(baseRoom, incomingRoom) {
+            const a = baseRoom ? { ...baseRoom } : {};
+            const b = incomingRoom ? { ...incomingRoom } : {};
+            const bTime = Number(b.updatedAt || 0);
+            const aTime = Number(a.updatedAt || 0);
+            const merged = bTime >= aTime ? { ...a, ...b } : { ...b, ...a };
+
+            const aGuest = a.guestNick || (a.guestProfile && a.guestProfile.nickname) || '';
+            const bGuest = b.guestNick || (b.guestProfile && b.guestProfile.nickname) || '';
+
+            if (b.guestLeft) {
+                merged.guestNick = null;
+                merged.guestProfile = null;
+                merged.guestReady = false;
+            } else if (bGuest && (!aGuest || bGuest !== aGuest || bTime >= aTime)) {
+                merged.guestNick = bGuest;
+                merged.guestProfile = b.guestProfile || a.guestProfile || null;
+                if (typeof b.guestReady === 'boolean') merged.guestReady = b.guestReady;
+            } else if (aGuest) {
+                merged.guestNick = aGuest;
+                merged.guestProfile = a.guestProfile || b.guestProfile || null;
+                if (typeof a.guestReady === 'boolean' && bTime < aTime) merged.guestReady = a.guestReady;
+            }
+
+            if (typeof a.started === 'boolean' && a.started) merged.started = true;
+            if (typeof b.started === 'boolean' && b.started) merged.started = true;
+            merged.updatedAt = Math.max(aTime, bTime, Date.now() - 1000);
+            return merged;
+        }
+
         async function fetchRemoteRoomsFromSheet() {
             if (!hasRemoteSheetSync()) return;
             try {
-                const data = await fetchJsonFromSheet('action=getRooms');
+                const data = await fetchJsonFromSheet('action=getRooms', 4500, 0);
                 if (data && data.ok && data.rooms && typeof data.rooms === 'object') {
                     const localMap = loadRoomsMap();
                     const merged = {};
@@ -2412,8 +2420,8 @@ function doPost(e) {
                         if (!loc || loc._syncedDeleted) return;
                         if (!merged[k]) {
                             merged[k] = loc;
-                        } else if (Number(loc.updatedAt || 0) > Number(merged[k].updatedAt || 0)) {
-                            merged[k] = loc;
+                        } else {
+                            merged[k] = mergeRoomSnapshots(merged[k], loc);
                         }
                     });
                     safeStorageSet('boardgamez_rooms_v1', JSON.stringify(merged));
@@ -2425,12 +2433,15 @@ function doPost(e) {
                         const codeKey = String(activeRoom.code || '').toUpperCase();
                         const fresh = merged[codeKey];
                         if (fresh) {
-                            const prevGuest = activeRoom.guestNick || '';
+                            const prevGuest = activeRoom.guestNick || (activeRoom.guestProfile && activeRoom.guestProfile.nickname) || '';
                             const prevReady = Boolean(activeRoom.guestReady);
                             const prevStarted = Boolean(activeRoom.started);
-                            if (Number(fresh.updatedAt || 0) >= Number(activeRoom.updatedAt || 0)) {
-                                activeRoom = { ...activeRoom, ...fresh };
+                            activeRoom = mergeRoomSnapshots(activeRoom, fresh);
+                            if (myRoomSide === 'guest' && currentUser && currentUser.nickname) {
+                                activeRoom.guestNick = activeRoom.guestNick || currentUser.nickname;
+                                activeRoom.guestProfile = activeRoom.guestProfile || buildProfileSnapshot(currentUser);
                             }
+                            const nextGuest = activeRoom.guestNick || (activeRoom.guestProfile && activeRoom.guestProfile.nickname) || '';
                             if (activeRoom.started && !document.getElementById('waitingView').classList.contains('hidden')) {
                                 const resolvedSide = myRoomSide === 'host'
                                     ? 1
@@ -2439,16 +2450,21 @@ function doPost(e) {
                                         : (currentUser && activeRoom.hostNick === currentUser.nickname ? 1 : 2));
                                 startGame(activeRoom.gameKey, 'online', resolvedSide);
                             } else if (!document.getElementById('waitingView').classList.contains('hidden')) {
-                                if (prevGuest !== (activeRoom.guestNick || '') || prevReady !== Boolean(activeRoom.guestReady) || prevStarted !== Boolean(activeRoom.started)) {
+                                if (prevGuest !== nextGuest || prevReady !== Boolean(activeRoom.guestReady) || prevStarted !== Boolean(activeRoom.started)) {
                                     renderWaitingRoom();
                                 }
                             } else if (!document.getElementById('gameView').classList.contains('hidden') && activeMode === 'online') {
-                                if (prevGuest !== (activeRoom.guestNick || '')) {
+                                if (prevGuest !== nextGuest) {
                                     renderGamePlayersPanel();
                                 }
                             }
                         } else if (!document.getElementById('waitingView').classList.contains('hidden')) {
-                            if (Date.now() - Number(activeRoom.updatedAt || 0) > 6000) {
+                            if (myRoomSide === 'guest') {
+                                const map = loadRoomsMap();
+                                map[codeKey] = { ...activeRoom, updatedAt: Date.now() };
+                                saveRoomsMap(map);
+                                await syncRoomStateToSheet(map[codeKey]);
+                            } else if (Date.now() - Number(activeRoom.updatedAt || 0) > 8000) {
                                 activeRoom = null;
                                 myRoomSide = null;
                                 switchView('lobby');
@@ -2463,7 +2479,7 @@ function doPost(e) {
         async function fetchRemoteRoomMovesFromSheet() {
             if (!hasRemoteSheetSync() || !activeRoom || activeMode !== 'online') return;
             try {
-                const data = await fetchJsonFromSheet(`action=getRoomMoves&code=${encodeURIComponent(activeRoom.code)}&afterSeq=${remoteMoveSeq}`);
+                const data = await fetchJsonFromSheet(`action=getRoomMoves&code=${encodeURIComponent(activeRoom.code)}&afterSeq=${remoteMoveSeq}`, 4500, 0);
                 if (data && data.ok && Array.isArray(data.moves)) {
                     data.moves.sort((a, b) => Number(a.seq) - Number(b.seq));
                     for (const item of data.moves) {
@@ -2502,7 +2518,7 @@ function doPost(e) {
                 code, gameKey, gameLabel,
                 hostNick: currentUser.nickname,
                 hostProfile: buildProfileSnapshot(currentUser),
-                guestNick: null, guestProfile: null, guestReady: false, started: false,
+                guestNick: null, guestProfile: null, guestReady: false, guestLeft: false, started: false,
                 updatedAt: Date.now()
             };
             const map = loadRoomsMap();
@@ -2539,19 +2555,21 @@ function doPost(e) {
                 return;
             }
             const guestName = (currentUser && currentUser.nickname) ? currentUser.nickname : ('게스트_' + Math.floor(100 + Math.random() * 899));
+            const nowTs = Date.now();
             r.guestNick = guestName;
             r.guestProfile = buildProfileSnapshot(currentUser || createDefaultUserRecord(guestName, ''));
             r.guestReady = false;
-            r.updatedAt = Date.now();
+            r.guestLeft = false;
+            r.updatedAt = nowTs;
             map[code] = r;
             saveRoomsMap(map);
-            await syncRoomStateToSheet(r);
-            activeRoom = r;
+            activeRoom = { ...r };
             myRoomSide = 'guest';
-            remoteMoveSeq = 0;
-            seenRemoteMoveKeys = new Set();
             renderWaitingRoom();
             switchView('waiting');
+            await syncRoomStateToSheet(r);
+            remoteMoveSeq = 0;
+            seenRemoteMoveKeys = new Set();
             showToast(`[${code}] 방에 2P(${guestName})로 입장했습니다!`, 'success');
         }
 
@@ -2566,7 +2584,9 @@ function doPost(e) {
             const startBtn = document.getElementById('hostStartRoomBtn');
             const readyBtn = document.getElementById('guestReadyToggleBtn');
 
-            const guestNick = activeRoom.guestNick || (activeRoom.guestProfile && activeRoom.guestProfile.nickname) || '';
+            const guestNick = activeRoom.guestLeft
+                ? ''
+                : (activeRoom.guestNick || (activeRoom.guestProfile && activeRoom.guestProfile.nickname) || '');
 
             if (!guestNick) {
                 emptyEl.classList.remove('hidden');
@@ -2732,7 +2752,7 @@ function doPost(e) {
                 if (activeRoom) {
                     const fresh = loadRoomsMap()[activeRoom.code];
                     if (fresh) {
-                        activeRoom = fresh;
+                        activeRoom = mergeRoomSnapshots(activeRoom, fresh);
                         if (activeRoom.started && !document.getElementById('waitingView').classList.contains('hidden')) {
                             startGame(activeRoom.gameKey, 'online', myRoomSide === 'host' ? 1 : 2);
                         } else if (!document.getElementById('waitingView').classList.contains('hidden')) {
@@ -3786,8 +3806,8 @@ function doPost(e) {
             renderLobbyRooms();
             renderLobbyHistory();
             renderLobbyChat();
-            startCrossDevicePolling();
             autoSyncAppSheetOnLoad();
+            startCrossDevicePolling();
         };
     </script>
 </body>
