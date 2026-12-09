@@ -2417,29 +2417,43 @@ function doPost(e) {
                         }
                     });
                     safeStorageSet('boardgamez_rooms_v1', JSON.stringify(merged));
-                    renderLobbyRooms();
+                    if (!document.getElementById('lobbyView').classList.contains('hidden')) {
+                        renderLobbyRooms();
+                    }
 
-                    if (activeRoom && merged[activeRoom.code]) {
-                        const fresh = merged[activeRoom.code];
-                        if (Number(activeRoom.updatedAt || 0) > Number(fresh.updatedAt || 0)) {
-                            return;
-                        }
-                        const changed = JSON.stringify(fresh) !== JSON.stringify(activeRoom);
-                        activeRoom = fresh;
-                        if (activeRoom.started && !document.getElementById('waitingView').classList.contains('hidden')) {
-                            const resolvedSide = myRoomSide === 'host' ? 1 : (myRoomSide === 'guest' ? 2 : (currentUser && activeRoom.hostNick === currentUser.nickname ? 1 : 2));
-                            startGame(activeRoom.gameKey, 'online', resolvedSide);
-                        } else if (changed && !document.getElementById('waitingView').classList.contains('hidden')) {
-                            renderWaitingRoom();
-                        } else if (changed && !document.getElementById('gameView').classList.contains('hidden') && activeMode === 'online') {
-                            renderGamePlayersPanel();
-                        }
-                    } else if (activeRoom && !merged[activeRoom.code] && !document.getElementById('waitingView').classList.contains('hidden')) {
-                        if (Date.now() - Number(activeRoom.updatedAt || 0) > 6000) {
-                            activeRoom = null;
-                            myRoomSide = null;
-                            switchView('lobby');
-                            showToast('방장이 방을 삭제하여 로비로 이동했습니다.', 'info');
+                    if (activeRoom) {
+                        const codeKey = String(activeRoom.code || '').toUpperCase();
+                        const fresh = merged[codeKey];
+                        if (fresh) {
+                            const prevGuest = activeRoom.guestNick || '';
+                            const prevReady = Boolean(activeRoom.guestReady);
+                            const prevStarted = Boolean(activeRoom.started);
+                            if (Number(fresh.updatedAt || 0) >= Number(activeRoom.updatedAt || 0)) {
+                                activeRoom = { ...activeRoom, ...fresh };
+                            }
+                            if (activeRoom.started && !document.getElementById('waitingView').classList.contains('hidden')) {
+                                const resolvedSide = myRoomSide === 'host'
+                                    ? 1
+                                    : (myRoomSide === 'guest'
+                                        ? 2
+                                        : (currentUser && activeRoom.hostNick === currentUser.nickname ? 1 : 2));
+                                startGame(activeRoom.gameKey, 'online', resolvedSide);
+                            } else if (!document.getElementById('waitingView').classList.contains('hidden')) {
+                                if (prevGuest !== (activeRoom.guestNick || '') || prevReady !== Boolean(activeRoom.guestReady) || prevStarted !== Boolean(activeRoom.started)) {
+                                    renderWaitingRoom();
+                                }
+                            } else if (!document.getElementById('gameView').classList.contains('hidden') && activeMode === 'online') {
+                                if (prevGuest !== (activeRoom.guestNick || '')) {
+                                    renderGamePlayersPanel();
+                                }
+                            }
+                        } else if (!document.getElementById('waitingView').classList.contains('hidden')) {
+                            if (Date.now() - Number(activeRoom.updatedAt || 0) > 6000) {
+                                activeRoom = null;
+                                myRoomSide = null;
+                                switchView('lobby');
+                                showToast('방장이 방을 삭제하여 로비로 이동했습니다.', 'info');
+                            }
                         }
                     }
                 }
@@ -2505,54 +2519,82 @@ function doPost(e) {
 
         async function joinRoomCode(rawCode) {
             const code = (rawCode || '').trim().toUpperCase();
-            if (code.length !== 6) { showToast('6자리 방 코드를 입력하세요.', 'warn'); return; }
+            if (code.length !== 6) {
+                showToast('6자리 방 코드를 입력하세요.', 'warn');
+                return;
+            }
             if (hasRemoteSheetSync()) {
                 await fetchRemoteRoomsFromSheet();
             }
             const map = loadRoomsMap();
-            const r = map[code];
-            if (!r || r.started) { showToast('존재하지 않거나 이미 시작된 방입니다.', 'error'); return; }
-            r.guestNick = currentUser.nickname;
-            r.guestProfile = buildProfileSnapshot(currentUser);
+            let r = map[code];
+            if (!r && hasRemoteSheetSync()) {
+                const data = await fetchJsonFromSheet('action=getRooms');
+                if (data && data.ok && data.rooms && data.rooms[code] && !data.rooms[code].deleted) {
+                    r = data.rooms[code];
+                }
+            }
+            if (!r || r.started) {
+                showToast('존재하지 않거나 이미 시작된 방입니다.', 'error');
+                return;
+            }
+            const guestName = (currentUser && currentUser.nickname) ? currentUser.nickname : ('게스트_' + Math.floor(100 + Math.random() * 899));
+            r.guestNick = guestName;
+            r.guestProfile = buildProfileSnapshot(currentUser || createDefaultUserRecord(guestName, ''));
             r.guestReady = false;
             r.updatedAt = Date.now();
             map[code] = r;
             saveRoomsMap(map);
-            syncRoomStateToSheet(r);
-            activeRoom = r; myRoomSide = 'guest';
+            await syncRoomStateToSheet(r);
+            activeRoom = r;
+            myRoomSide = 'guest';
             remoteMoveSeq = 0;
             seenRemoteMoveKeys = new Set();
             renderWaitingRoom();
             switchView('waiting');
+            showToast(`[${code}] 방에 2P(${guestName})로 입장했습니다!`, 'success');
         }
 
         function renderWaitingRoom() {
             if (!activeRoom) return;
             document.getElementById('waitGameLabel').textContent = activeRoom.gameLabel;
             document.getElementById('waitRoomCode').textContent = activeRoom.code;
-            document.getElementById('waitHostName').textContent = activeRoom.hostNick;
+            document.getElementById('waitHostName').textContent = activeRoom.hostNick || '방장 (1P)';
 
             const emptyEl = document.getElementById('waitGuestEmpty');
             const boxEl = document.getElementById('waitGuestBox');
             const startBtn = document.getElementById('hostStartRoomBtn');
             const readyBtn = document.getElementById('guestReadyToggleBtn');
 
-            if (!activeRoom.guestNick) {
-                emptyEl.classList.remove('hidden'); boxEl.classList.add('hidden');
-                startBtn.disabled = true; readyBtn.classList.add('hidden');
+            const guestNick = activeRoom.guestNick || (activeRoom.guestProfile && activeRoom.guestProfile.nickname) || '';
+
+            if (!guestNick) {
+                emptyEl.classList.remove('hidden');
+                boxEl.classList.add('hidden');
+                startBtn.disabled = true;
+                readyBtn.classList.add('hidden');
             } else {
-                emptyEl.classList.add('hidden'); boxEl.classList.remove('hidden');
-                document.getElementById('waitGuestName').textContent = activeRoom.guestNick;
+                emptyEl.classList.add('hidden');
+                boxEl.classList.remove('hidden');
+                document.getElementById('waitGuestName').textContent = guestNick;
                 document.getElementById('waitGuestReadyTag').textContent = activeRoom.guestReady ? '✔ 준비 완료' : '대기 중';
                 if (myRoomSide === 'host') {
-                    readyBtn.classList.add('hidden'); startBtn.classList.remove('hidden');
+                    readyBtn.classList.add('hidden');
+                    startBtn.classList.remove('hidden');
                     startBtn.disabled = !activeRoom.guestReady;
                 } else {
-                    startBtn.classList.add('hidden'); readyBtn.classList.remove('hidden');
+                    startBtn.classList.add('hidden');
+                    readyBtn.classList.remove('hidden');
                 }
             }
         }
 
+        document.getElementById('lobbyRoomCodeInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                joinRoomCode(document.getElementById('lobbyRoomCodeInput').value);
+            }
+        });
         document.getElementById('lobbyJoinCodeBtn').addEventListener('click', () => {
             joinRoomCode(document.getElementById('lobbyRoomCodeInput').value);
         });
@@ -2758,7 +2800,9 @@ function doPost(e) {
 
             if (activeMode === 'online' && activeRoom) {
                 const hostSnap = activeRoom.hostProfile || { nickname: activeRoom.hostNick || '방장(1P)', wins: 0, losses: 0, profile: {} };
-                const guestSnap = activeRoom.guestProfile || { nickname: activeRoom.guestNick || '도전자(2P)', wins: 0, losses: 0, profile: {} };
+                const guestNickResolved = activeRoom.guestNick || activeRoom.guestProfile?.nickname || '도전자(2P)';
+                const guestSnap = activeRoom.guestProfile || { nickname: guestNickResolved, wins: 0, losses: 0, profile: {} };
+                if (!guestSnap.nickname) guestSnap.nickname = guestNickResolved;
                 hydrateUserCustomAvatar(hostSnap);
                 hydrateUserCustomAvatar(guestSnap);
 
