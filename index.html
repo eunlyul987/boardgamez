@@ -166,7 +166,6 @@
         .nick-diamond { color: #e0f2fe; text-shadow: 0 0 10px rgba(186, 230, 253, 0.85); }
         .nick-royal-gold { background: linear-gradient(90deg, #fde047, #f59e0b); -webkit-background-clip: text; color: transparent; }
         .nick-cyber-cyan { color: #22d3ee; text-shadow: 0 0 10px rgba(34, 211, 238, 0.75); }
-        .nick-custom-style { font-weight: 900; }
     </style>
 </head>
 <body class="theme-wood min-h-screen flex flex-col">
@@ -627,54 +626,6 @@
                     </div>
                 </div>
 
-                <div id="customNickColorPanel" class="p-3.5 rounded-2xl bg-stone-950/80 border border-amber-500/30 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-amber-200">🎨 닉네임 컬러 커스텀 (상점 5,000G 해금)</span>
-                        <span id="customNickLockBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-800 text-stone-400">미해금</span>
-                    </div>
-                    <div id="customNickUnlockedControls" class="hidden space-y-2.5">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <select id="customNickModeSelect" class="px-2.5 py-1.5 rounded-xl bg-stone-900 border border-stone-600 text-white font-bold">
-                                <option value="gradient">2색 그라데이션</option>
-                                <option value="solid">단색 컬러</option>
-                            </select>
-                            <label class="flex items-center gap-1 px-2 py-1 rounded-xl bg-stone-900 border border-stone-600 text-[11px] text-stone-200">
-                                <span>색상 1</span>
-                                <input id="customNickColor1Input" type="color" value="#38bdf8" class="w-6 h-5 bg-transparent border-0 cursor-pointer">
-                            </label>
-                            <label id="customNickColor2Wrap" class="flex items-center gap-1 px-2 py-1 rounded-xl bg-stone-900 border border-stone-600 text-[11px] text-stone-200">
-                                <span>색상 2</span>
-                                <input id="customNickColor2Input" type="color" value="#f472b6" class="w-6 h-5 bg-transparent border-0 cursor-pointer">
-                            </label>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-stone-800/80">
-                            <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-stone-900 border border-stone-600 text-[11px] text-stone-200 cursor-pointer">
-                                <input id="customNickGlowEnabledInput" type="checkbox" checked class="accent-amber-500">
-                                <span>✨ 글로우 효과</span>
-                            </label>
-                            <label id="customNickGlowColorWrap" class="flex items-center gap-1 px-2 py-1 rounded-xl bg-stone-900 border border-stone-600 text-[11px] text-stone-200">
-                                <span>글로우 색</span>
-                                <input id="customNickGlowColorInput" type="color" value="#38bdf8" class="w-6 h-5 bg-transparent border-0 cursor-pointer">
-                            </label>
-                            <select id="customNickGlowStrengthSelect" class="px-2.5 py-1.5 rounded-xl bg-stone-900 border border-stone-600 text-white font-bold text-[11px]">
-                                <option value="soft">글로우 약함</option>
-                                <option value="medium" selected>글로우 보통</option>
-                                <option value="strong">글로우 강함</option>
-                            </select>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-2 pt-1">
-                            <button id="applyCustomNickColorBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black transition">커스텀 컬러 적용</button>
-                            <button id="resetCustomNickColorBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 text-stone-200 font-bold transition">기본 복귀</button>
-                        </div>
-                    </div>
-                    <div id="customNickLockedHint" class="flex items-center justify-between gap-2 text-[11px] text-stone-400">
-                        <span>상점에서 닉네임 컬러 커스텀(5,000 G)을 구매하면 색상과 글로우 효과를 직접 지정할 수 있습니다.</span>
-                        <button onclick="document.getElementById('profileStudioModal').classList.add('hidden'); openShopModal('nickColors');" type="button" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black shrink-0">상점 가기</button>
-                    </div>
-                </div>
-
                 <div>
                     <div class="font-bold text-amber-200 mb-1.5">프로필 하이라이트 색상</div>
                     <div id="studioProfileColors" class="flex flex-wrap gap-2"></div>
@@ -1003,8 +954,7 @@ function doPost(e) {
                 { id: 'nick-magma', name: '용암 레드-골드', price: 3400, cssClass: 'nick-magma', sample: '용암' },
                 { id: 'nick-diamond', name: '순백 다이아 광채', price: 4600, cssClass: 'nick-diamond', sample: '다이아' },
                 { id: 'nick-royal-gold', name: '로얄 골드 빛줄기', price: 3800, cssClass: 'nick-royal-gold', sample: '골드' },
-                { id: 'nick-cyber-cyan', name: '사이버 시안 글로우', price: 2000, cssClass: 'nick-cyber-cyan', sample: '시안' },
-                { id: 'nick-custom', name: '닉네임 컬러 커스텀', price: 5000, cssClass: 'nick-custom-style', sample: '커스텀', desc: '구매 후 프로필 꾸미기에서 색상·글로우 효과를 직접 지정!' }
+                { id: 'nick-cyber-cyan', name: '사이버 시안 글로우', price: 2000, cssClass: 'nick-cyber-cyan', sample: '시안' }
             ],
             stickers: [
                 { id: 'st-clover', name: '행운의 클로버', price: 900, icon: '🍀' },
@@ -1066,16 +1016,6 @@ function doPost(e) {
             channel.postMessage({ type: 'DB_SYNC' });
         }
 
-        function normalizeCustomNickConfig(rawCfg = {}) {
-            const c1 = /^#[0-9a-fA-F]{6}$/.test(rawCfg.c1 || '') ? rawCfg.c1 : '#38bdf8';
-            const c2 = /^#[0-9a-fA-F]{6}$/.test(rawCfg.c2 || '') ? rawCfg.c2 : '#f472b6';
-            const mode = rawCfg.mode === 'solid' ? 'solid' : 'gradient';
-            const glowEnabled = rawCfg.glowEnabled !== undefined ? Boolean(rawCfg.glowEnabled) : true;
-            const glowColor = /^#[0-9a-fA-F]{6}$/.test(rawCfg.glowColor || '') ? rawCfg.glowColor : c1;
-            const glowStrength = ['soft', 'medium', 'strong'].includes(rawCfg.glowStrength) ? rawCfg.glowStrength : 'medium';
-            return { mode, c1, c2, glowEnabled, glowColor, glowStrength };
-        }
-
         function createDefaultUserRecord(nickname, password = '') {
             return {
                 nickname: String(nickname || '').trim(),
@@ -1091,7 +1031,6 @@ function doPost(e) {
                     bg: 'pbg-default',
                     accent: '#f59e0b',
                     nickColor: 'nick-default',
-                    customNickColor: normalizeCustomNickConfig({ mode: 'gradient', c1: '#38bdf8', c2: '#f472b6', glowEnabled: true, glowColor: '#38bdf8', glowStrength: 'medium' }),
                     stickers: [],
                     customAvatar: null,
                     customBg: null
@@ -1102,52 +1041,6 @@ function doPost(e) {
                 history: [],
                 _updatedAt: Date.now()
             };
-        }
-
-        function applyNicknameColorStyle(el, profileObj = {}, ownedList = null) {
-            if (!el) return;
-            const nickKey = profileObj.nickColor || 'nick-default';
-            const hasCustomUnlock = Array.isArray(ownedList) ? ownedList.includes('nick-custom') : true;
-            const useCustom = nickKey === 'nick-custom' && hasCustomUnlock;
-
-            el.style.color = '';
-            el.style.background = '';
-            el.style.backgroundImage = '';
-            el.style.webkitBackgroundClip = '';
-            el.style.backgroundClip = '';
-            el.style.textShadow = '';
-            el.style.filter = '';
-
-            if (useCustom) {
-                const cfg = normalizeCustomNickConfig(profileObj.customNickColor || {});
-                el.classList.add('nick-custom-style');
-                const blurMap = { soft: '6px', medium: '12px', strong: '18px' };
-                const glowPx = blurMap[cfg.glowStrength] || '12px';
-                const filterVal = cfg.glowEnabled ? `drop-shadow(0 0 ${glowPx} ${cfg.glowColor})` : 'none';
-
-                if (cfg.mode === 'solid') {
-                    el.style.color = cfg.c1;
-                    el.style.textShadow = cfg.glowEnabled ? `0 0 ${glowPx} ${cfg.glowColor}` : 'none';
-                    el.style.filter = filterVal;
-                } else {
-                    el.style.backgroundImage = `linear-gradient(90deg, ${cfg.c1}, ${cfg.c2})`;
-                    el.style.webkitBackgroundClip = 'text';
-                    el.style.backgroundClip = 'text';
-                    el.style.color = 'transparent';
-                    el.style.filter = filterVal;
-                }
-            } else {
-                el.classList.remove('nick-custom-style');
-            }
-        }
-
-        function getEffectiveNickClass(profileObj = {}, ownedList = null) {
-            const nickKey = profileObj.nickColor || 'nick-default';
-            if (nickKey === 'nick-custom') {
-                const unlocked = Array.isArray(ownedList) ? ownedList.includes('nick-custom') : true;
-                return unlocked ? 'nick-custom-style' : 'nick-default';
-            }
-            return nickKey;
         }
 
         function cacheCustomMediaByNick(nick, profileObj) {
@@ -1175,7 +1068,6 @@ function doPost(e) {
         function hydrateUserCustomAvatar(userObj) {
             if (!userObj || !userObj.nickname) return;
             userObj.profile = userObj.profile || {};
-            userObj.profile.customNickColor = normalizeCustomNickConfig(userObj.profile.customNickColor || {});
             try {
                 const cache = JSON.parse(safeStorageGet('boardgamez_avatar_cache_v1') || '{}');
                 const rawCached = cache[String(userObj.nickname).trim().toLowerCase()];
@@ -1213,7 +1105,6 @@ function doPost(e) {
                 nickname: userObj.nickname,
                 wins: Number(userObj.wins || 0),
                 losses: Number(userObj.losses || 0),
-                owned: Array.isArray(userObj.owned) ? [...userObj.owned] : [],
                 profile: JSON.parse(JSON.stringify(userObj.profile || {}))
             };
         }
@@ -1237,7 +1128,6 @@ function doPost(e) {
                 ? rawUser.owned
                 : (Array.isArray(parsedProf._owned) ? parsedProf._owned : []);
             const mergedProfile = { ...base.profile, ...parsedProf };
-            mergedProfile.customNickColor = normalizeCustomNickConfig(mergedProfile.customNickColor || {});
             delete mergedProfile._owned;
             const owned = rawOwned.length
                 ? Array.from(new Set([...base.owned, ...rawOwned]))
@@ -1929,9 +1819,7 @@ function doPost(e) {
 
             const nickEl = document.getElementById('lobbyNicknameText');
             nickEl.textContent = currentUser.nickname;
-            const nickCls = getEffectiveNickClass(p, currentUser.owned);
-            nickEl.className = `text-base sm:text-lg font-black ${nickCls} truncate`;
-            applyNicknameColorStyle(nickEl, p, currentUser.owned);
+            nickEl.className = `text-base sm:text-lg font-black ${p.nickColor || 'nick-default'} truncate`;
 
             const stRow = document.getElementById('lobbyStickersRow');
             stRow.innerHTML = (p.stickers || []).map(id => `<span>${getStickerIcon(id)}</span>`).join('');
@@ -1977,17 +1865,7 @@ function doPost(e) {
                 } else if (activeShopCategory === 'backgrounds') {
                     visualHtml = `<div class="h-14 rounded-xl mb-2 ${item.cssClass} border border-white/20 flex items-center justify-center text-xs font-bold text-white">배경 미리보기</div>`;
                 } else if (activeShopCategory === 'nickColors') {
-                    if (item.id === 'nick-custom') {
-                        const cfg = normalizeCustomNickConfig(currentUser.profile.customNickColor || {});
-                        const blurMap = { soft: '6px', medium: '12px', strong: '18px' };
-                        const filterVal = cfg.glowEnabled ? `filter:drop-shadow(0 0 ${blurMap[cfg.glowStrength]} ${cfg.glowColor});` : '';
-                        const prevStyle = cfg.mode === 'solid'
-                            ? `color:${cfg.c1};${filterVal}`
-                            : `background-image:linear-gradient(90deg,${cfg.c1},${cfg.c2});-webkit-background-clip:text;background-clip:text;color:transparent;${filterVal}`;
-                        visualHtml = `<div class="h-14 rounded-xl mb-2 bg-stone-950 flex items-center justify-center text-lg font-black" style="${prevStyle}">${currentUser.nickname}</div>`;
-                    } else {
-                        visualHtml = `<div class="h-14 rounded-xl mb-2 bg-stone-950 flex items-center justify-center text-lg ${item.cssClass}">${currentUser.nickname}</div>`;
-                    }
+                    visualHtml = `<div class="h-14 rounded-xl mb-2 bg-stone-950 flex items-center justify-center text-lg ${item.cssClass}">${currentUser.nickname}</div>`;
                 }
 
                 card.innerHTML = `
@@ -1996,14 +1874,10 @@ function doPost(e) {
                         <div class="font-black text-sm text-white">${item.name}</div>
                         <div class="text-[11px] text-stone-300 mt-0.5">${item.desc || '프로필 꾸미기 전용 (규칙 영향 없음)'}</div>
                     </div>
-                    <div class="mt-3 pt-2 border-t border-stone-700/70 space-y-1.5">
+                    <div class="mt-3 pt-2 border-t border-stone-700/70">
                         ${owned
                             ? `<button onclick="equipShopItem('${activeShopCategory}','${item.id}')" type="button" class="w-full py-2 rounded-xl ${equipped ? 'bg-emerald-600 text-white' : 'bg-stone-700 hover:bg-stone-600 text-amber-200'} font-black text-xs">${equipped ? '✔ 장착 중' : '장착하기'}</button>`
                             : `<button onclick="buyShopItem('${activeShopCategory}','${item.id}')" type="button" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-xs shadow">🪙 ${item.price.toLocaleString()} G 구매</button>`
-                        }
-                        ${(owned && item.id === 'nick-custom')
-                            ? `<button onclick="document.getElementById('shopModal').classList.add('hidden'); openProfileStudioModal();" type="button" class="w-full py-1.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-indigo-200 font-bold text-[11px]">🎨 컬러·글로우 커스텀 설정</button>`
-                            : ''
                         }
                     </div>
                 `;
@@ -2085,14 +1959,6 @@ function doPost(e) {
             document.getElementById('themeModal').classList.remove('hidden');
         }
 
-        function syncCustomNickControlVisibility() {
-            const modeVal = document.getElementById('customNickModeSelect').value;
-            const glowOn = document.getElementById('customNickGlowEnabledInput').checked;
-            document.getElementById('customNickColor2Wrap').classList.toggle('hidden', modeVal === 'solid');
-            document.getElementById('customNickGlowColorWrap').classList.toggle('hidden', !glowOn);
-            document.getElementById('customNickGlowStrengthSelect').classList.toggle('hidden', !glowOn);
-        }
-
         function openProfileStudioModal() {
             hydrateUserCustomAvatar(currentUser);
             const p = currentUser.profile;
@@ -2106,30 +1972,6 @@ function doPost(e) {
                 bgStatusEl.textContent = (p.customBg && p.customBg.src) ? '커스텀 배경 사진 적용 중' : '기본 배경 사용 중';
             }
 
-            const nickUnlocked = Array.isArray(currentUser.owned) && currentUser.owned.includes('nick-custom');
-            const lockBadge = document.getElementById('customNickLockBadge');
-            const unlockedBox = document.getElementById('customNickUnlockedControls');
-            const lockedHint = document.getElementById('customNickLockedHint');
-            if (nickUnlocked) {
-                lockBadge.textContent = '해금됨 (5,000G)';
-                lockBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-950 text-emerald-300 border border-emerald-500/40';
-                unlockedBox.classList.remove('hidden');
-                lockedHint.classList.add('hidden');
-                const nCfg = normalizeCustomNickConfig(p.customNickColor || {});
-                document.getElementById('customNickModeSelect').value = nCfg.mode;
-                document.getElementById('customNickColor1Input').value = nCfg.c1;
-                document.getElementById('customNickColor2Input').value = nCfg.c2;
-                document.getElementById('customNickGlowEnabledInput').checked = nCfg.glowEnabled;
-                document.getElementById('customNickGlowColorInput').value = nCfg.glowColor;
-                document.getElementById('customNickGlowStrengthSelect').value = nCfg.glowStrength;
-                syncCustomNickControlVisibility();
-            } else {
-                lockBadge.textContent = '🔒 5,000G 필요';
-                lockBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-800 text-stone-400';
-                unlockedBox.classList.add('hidden');
-                lockedHint.classList.remove('hidden');
-            }
-
             const av = document.getElementById('studioPreviewAvatar');
             renderAvatarIntoElement(av, p);
             av.style.border = `2px solid ${p.accent}`;
@@ -2141,8 +1983,7 @@ function doPost(e) {
 
             const nick = document.getElementById('studioPreviewNick');
             nick.textContent = currentUser.nickname;
-            nick.className = `text-lg font-black ${getEffectiveNickClass(p, currentUser.owned)}`;
-            applyNicknameColorStyle(nick, p, currentUser.owned);
+            nick.className = `text-lg font-black ${p.nickColor}`;
 
             document.getElementById('studioPreviewStickers').innerHTML = (p.stickers || []).map(s => getStickerIcon(s)).join(' ');
             document.getElementById('studioPreviewMeta').textContent = `${currentUser.wins}승 ${currentUser.losses}패 · 보유 ${currentUser.gold.toLocaleString()}G`;
@@ -2188,38 +2029,6 @@ function doPost(e) {
 
             document.getElementById('profileStudioModal').classList.remove('hidden');
         }
-
-        document.getElementById('customNickModeSelect').addEventListener('change', syncCustomNickControlVisibility);
-        document.getElementById('customNickGlowEnabledInput').addEventListener('change', syncCustomNickControlVisibility);
-
-        document.getElementById('applyCustomNickColorBtn').addEventListener('click', () => {
-            if (!Array.isArray(currentUser.owned) || !currentUser.owned.includes('nick-custom')) {
-                showToast('상점에서 닉네임 컬러 커스텀(5,000 G)을 먼저 구매해주세요.', 'warn');
-                return;
-            }
-            const cfg = normalizeCustomNickConfig({
-                mode: document.getElementById('customNickModeSelect').value,
-                c1: document.getElementById('customNickColor1Input').value,
-                c2: document.getElementById('customNickColor2Input').value,
-                glowEnabled: document.getElementById('customNickGlowEnabledInput').checked,
-                glowColor: document.getElementById('customNickGlowColorInput').value,
-                glowStrength: document.getElementById('customNickGlowStrengthSelect').value
-            });
-            currentUser.profile.customNickColor = cfg;
-            currentUser.profile.nickColor = 'nick-custom';
-            persistCurrentUser('UPDATE_CUSTOM_NICK_COLOR', cfg);
-            playWoodSound('coin');
-            openProfileStudioModal();
-            showToast('🎨 커스텀 닉네임 컬러와 글로우 효과가 적용되었습니다!', 'success');
-        });
-
-        document.getElementById('resetCustomNickColorBtn').addEventListener('click', () => {
-            currentUser.profile.nickColor = 'nick-default';
-            persistCurrentUser('RESET_NICK_COLOR', {});
-            playWoodSound('move', 0.7);
-            openProfileStudioModal();
-            showToast('기본 닉네임 컬러로 복귀했습니다.', 'info');
-        });
 
         document.getElementById('customAvatarFileInput').addEventListener('change', (e) => {
             const file = e.target.files && e.target.files[0];
@@ -2764,14 +2573,12 @@ function doPost(e) {
 
                 const hSt = (hostSnap.profile?.stickers || []).map(id => getStickerIcon(id)).join(' ');
                 const gSt = (guestSnap.profile?.stickers || []).map(id => getStickerIcon(id)).join(' ');
-                p1Lbl.innerHTML = `<span class="bg-nick-p1 ${getEffectiveNickClass(hostSnap.profile, hostSnap.owned)}">${hostSnap.nickname}</span> ${hSt}`;
-                p2Lbl.innerHTML = `<span class="bg-nick-p2 ${getEffectiveNickClass(guestSnap.profile, guestSnap.owned)}">${guestSnap.nickname}</span> ${gSt}`;
-                applyNicknameColorStyle(p1Lbl.querySelector('.bg-nick-p1'), hostSnap.profile, hostSnap.owned);
-                applyNicknameColorStyle(p2Lbl.querySelector('.bg-nick-p2'), guestSnap.profile, guestSnap.owned);
+                p1Lbl.innerHTML = `<span class="${hostSnap.profile?.nickColor || 'nick-default'}">${hostSnap.nickname}</span> ${hSt}`;
                 p1Sub.textContent = `선공(1P) · ${hostSnap.wins || 0}승 ${hostSnap.losses || 0}패`;
                 renderAvatarIntoElement(p1Av, hostSnap.profile);
                 p1Av.style.borderColor = hostSnap.profile?.accent || '#f59e0b';
 
+                p2Lbl.innerHTML = `<span class="${guestSnap.profile?.nickColor || 'nick-default'}">${guestSnap.nickname}</span> ${gSt}`;
                 p2Sub.textContent = `후공(2P) · ${guestSnap.wins || 0}승 ${guestSnap.losses || 0}패`;
                 renderAvatarIntoElement(p2Av, guestSnap.profile);
                 p2Av.style.borderColor = guestSnap.profile?.accent || '#22d3ee';
@@ -2779,8 +2586,7 @@ function doPost(e) {
             }
 
             const mine = buildProfileSnapshot(currentUser);
-            p1Lbl.innerHTML = `<span class="bg-nick-1p ${getEffectiveNickClass(mine.profile, mine.owned)}">${mine.nickname}</span> <span class="text-stone-400 font-normal">(선공/1P)</span>`;
-            applyNicknameColorStyle(p1Lbl.querySelector('.bg-nick-1p'), mine.profile, mine.owned);
+            p1Lbl.textContent = `${mine.nickname} (선공/1P)`;
             p1Sub.textContent = `${mine.wins}승 ${mine.losses}패`;
             renderAvatarIntoElement(p1Av, mine.profile);
             p1Av.style.borderColor = mine.profile?.accent || '#f59e0b';
